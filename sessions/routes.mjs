@@ -22,6 +22,11 @@ export async function serve(request,env){
   headers.set('Cache-Control',guest || owner || poll?'private, no-store':'no-cache');
   headers.set('Referrer-Policy','no-referrer');headers.set('X-Robots-Tag','noindex, nofollow');
   headers.set('Content-Type','text/html; charset=utf-8');
-  const body=request.method==='HEAD'?null:(await asset.text()).replace('<head>','<head><base href="/"><meta name="koriander-sessions" content="1"><meta name="referrer" content="no-referrer">');
+  let body=request.method==='HEAD'?null:(await asset.text()).replace('<head>','<head><base href="/"><meta name="koriander-sessions" content="1"><meta name="referrer" content="no-referrer">');
+  // Count public planner visits only; never inject analytics into private session routes.
+  if(body!==null && !guest && !owner && !poll && (path==='/' || path==='/index.html') && !url.search && url.hostname==="padel.hound83.workers.dev"){
+    const analytics="<!-- Cloudflare Web Analytics --><script type=\"module\">(function loadPublicAnalytics(location,document,hostname,token){\n  if(!location||location.protocol!==\"https:\"||location.hostname!==hostname||![\"/\",\"/index.html\"].includes(location.pathname)||location.search||location.hash||!document?.head)return;\n  if(document.querySelector('script[data-cf-beacon]'))return;\n  const script=document.createElement(\"script\");\n  script.type=\"module\";\n  script.src=\"https://static.cloudflareinsights.com/beacon.min.js\";\n  script.setAttribute(\"data-cf-beacon\",JSON.stringify({token}));\n  document.head.appendChild(script);\n})(typeof window!==\"undefined\"?window.location:null,typeof document!==\"undefined\"?document:null,\"padel.hound83.workers.dev\",\"21e097ce818d415597a13aa97a7ae68b\");</script><!-- End Cloudflare Web Analytics -->";
+    body=body.replace('</body>',analytics+'\n</body>');
+  }
   return new Response(body,{status:200,headers});
 }
