@@ -353,3 +353,39 @@ test('Shared clock controls, compact preferences and rules reflect the selected 
   assert.match(await rules.innerText(), /Silver · Competitive Toss/);
   await fits(p);
 });
+
+test('The shortest schedule for 96 players on 12 courts fits on a narrow phone and includes every team', async (t) => {
+  const { open } = await mobile(t, 320);
+  const p = await open();
+  await p.locator('.format-btn[data-format=team]').tap();
+  await p.getByText('Namen plakken', {exact:true}).first().tap();
+  const inputs = p.locator('dialog[open] textarea');
+  for (const [i, prefix] of ['A','B'].entries()) {
+    await inputs.nth(i).fill(Array.from({length:48}, (_, j) => prefix + (j+1)).join('\n'));
+  }
+  await p.locator('dialog[open] .v-primary').tap();
+  assert.equal(await p.locator('.v-person').count(),96);
+  const next = p.locator('#teamSetup .v-primary');
+  await next.tap();
+  assert.equal(await p.locator('.v-pair').count(),48);
+  await p.locator('.v-time input[type=number]').fill('12');
+  await p.locator('.v-advanced summary').tap();
+  const count = p.locator('.v-settings input[type=number]').last();
+  await count.fill('1');
+  assert.match(await p.locator('#teamMessage').innerText(),/minstens 2 rondes/);
+  assert.ok(await next.isDisabled());
+  await count.fill('2');
+  await fits(p);
+  assert.ok(await next.isEnabled());
+  await next.tap();
+  await p.locator('#panel3.visible').waitFor();
+  assert.equal(await p.locator('#roundsCol .round-block').count(),2);
+  const save = await p.waitForFunction(() => {
+    const state = JSON.parse(localStorage.getItem('padel-toss-session-v31-preview'))?.state;
+    return state?.step === 3 && state.pools[0].rounds;
+  });
+  const rounds = await save.jsonValue();
+  const ids = rounds.flatMap(rd => rd.courts.flatMap(court => court.ids));
+  assert.equal(ids.length,48);
+  assert.equal(new Set(ids).size,48);
+});
