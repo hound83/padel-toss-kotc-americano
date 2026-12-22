@@ -7,7 +7,13 @@ const assert=require('node:assert/strict');
   const url=process.env.PADEL_SITE_URL;
   if(!url)throw new Error('PADEL_SITE_URL is required');
   const expectedWorker=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
-  const expectedPage=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  // Compare the entire response, including the base tag, privacy headers in
+  // the head and the public-only analytics loader injected by the Worker.
+  const {serve}=await import('../sessions/routes.mjs');
+  const index=fs.readFileSync(path.join(__dirname,'../index.html'));
+  const expectedPage=await (await serve(new Request(url),{
+    ASSETS:{fetch:async()=>new Response(index)}
+  })).text();
   const expectedTheme=fs.readFileSync(path.join(__dirname,'../visual-theme.css'),'utf8');
   const expectedRounds=fs.readFileSync(path.join(__dirname,'../round-planner.js'),'utf8');
   const artworkFiles=['mode-team.svg','mode-koc.svg','mode-split.svg','mode-split-en.svg'];
@@ -28,7 +34,7 @@ const assert=require('node:assert/strict');
       ]);
       const assetsMatch=await Promise.all(artwork.map(async (response,index)=>response.ok()&&await response.text()===expectedArtwork[index]));
       if(worker.ok()&&document.ok()&&rounds.ok()&&await rounds.text()===expectedRounds&&await worker.text()===expectedWorker&&
-        (await document.text()).replace(/<head><base href="\/">.*?<meta name="referrer" content="no-referrer">/,'<head>')===expectedPage&&theme.ok()&&await theme.text()===expectedTheme&&assetsMatch.every(Boolean)){
+        await document.text()===expectedPage&&theme.ok()&&await theme.text()===expectedTheme&&assetsMatch.every(Boolean)){
         published=true;
         break;
       }
