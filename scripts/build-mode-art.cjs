@@ -75,4 +75,11 @@ function saveSplit(name, group, silver, gold, platinum, optional, description){
 }
 saveSplit('mode-split','Groep','Zilver','Goud','Platina','Optioneel','Drie aparte padelbanen voor Zilver, Goud en de optionele groep Platina.');
 saveSplit('mode-split-en','Group','Silver','Gold','Platinum','Optional','Three separate padel courts for Silver, Gold and the optional Platinum group.');
-console.log('Built four matching court illustrations with a 26–6 point score.');
+save('mode-team','20 0 430 405',use('translate(0 46)')+
+  `<g transform="translate(195 9)" stroke="${navy}" stroke-width="5" stroke-linejoin="round" fill="${lime}">
+    <path d="M22 11H2Q2 40 27 40M60 11H80Q80 40 55 40" fill="none"/>
+    <path d="M19 3H63Q64 48 41 48Q18 48 19 3Z"/>
+    <path d="M41 48V61M25 62H57" stroke-linecap="round"/>
+    <circle cx="34" cy="21" r="4" fill="${navy}"/><circle cx="48" cy="21" r="4" fill="${navy}"/>
+  </g>`,'Padel court and a trophy for the winning pair.');
+console.log('Built four home illustrations and the two skill group variants.');

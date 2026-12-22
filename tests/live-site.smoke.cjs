@@ -7,10 +7,16 @@ const assert=require('node:assert/strict');
   const url=process.env.PADEL_SITE_URL;
   if(!url)throw new Error('PADEL_SITE_URL is required');
   const expectedWorker=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
-  const expectedPage=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  // Compare the entire response, including the base tag, privacy headers in
+  // the head and the public-only analytics loader injected by the Worker.
+  const {serve}=await import('../sessions/routes.mjs');
+  const index=fs.readFileSync(path.join(__dirname,'../index.html'));
+  const expectedPage=await (await serve(new Request(url),{
+    ASSETS:{fetch:async()=>new Response(index)}
+  })).text();
   const expectedTheme=fs.readFileSync(path.join(__dirname,'../visual-theme.css'),'utf8');
   const expectedRounds=fs.readFileSync(path.join(__dirname,'../round-planner.js'),'utf8');
-  const artworkFiles=['mode-koc.svg','mode-split.svg','mode-split-en.svg'];
+  const artworkFiles=['mode-team.svg','mode-koc.svg','mode-split.svg','mode-split-en.svg'];
   const expectedArtwork=artworkFiles.map(file=>fs.readFileSync(path.join(__dirname,'../assets',file),'utf8'));
   const browser=await chromium.launch({headless:true});
   try{
@@ -28,7 +34,7 @@ const assert=require('node:assert/strict');
       ]);
       const assetsMatch=await Promise.all(artwork.map(async (response,index)=>response.ok()&&await response.text()===expectedArtwork[index]));
       if(worker.ok()&&document.ok()&&rounds.ok()&&await rounds.text()===expectedRounds&&await worker.text()===expectedWorker&&
-        (await document.text()).replace(/<head><base href="\/">.*?<meta name="referrer" content="no-referrer">/,'<head>')===expectedPage&&theme.ok()&&await theme.text()===expectedTheme&&assetsMatch.every(Boolean)){
+        await document.text()===expectedPage&&theme.ok()&&await theme.text()===expectedTheme&&assetsMatch.every(Boolean)){
         published=true;
         break;
       }
@@ -36,9 +42,9 @@ const assert=require('node:assert/strict');
     }
     assert.ok(published,'Cloudflare must serve the current page, worker, stylesheet and mode artwork');
     await page.goto(url,{waitUntil:'networkidle'});
-    assert.equal(await page.locator('#appVersion').textContent(),'v3.4.1');
+    assert.equal(await page.locator('#appVersion').textContent(),'v4.0.0');
     await page.waitForFunction(()=>document.querySelectorAll('.mode-illustration').length===4&&[...document.querySelectorAll('.mode-illustration')].every(img=>img.complete&&img.naturalWidth>0));
-    assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--teal-900').trim()),'#193B57');
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--teal-900').trim()),'#123452');
     await page.evaluate(()=>navigator.serviceWorker.ready);
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
     const score=await(await ctx.request.get(new URL('./assets/mode-americano.svg',url).href)).text();
@@ -48,11 +54,12 @@ const assert=require('node:assert/strict');
     await page.setViewportSize({width:390,height:844});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     if(screenshots)await page.screenshot({path:path.join(screenshots,'live-mobile.png'),fullPage:true});
-    for(const mode of ['toss','koc','americano','splitToss']){
+    for(const mode of ['toss','americano','team','koc']){
       await page.locator('.format-btn[data-format="'+mode+'"]').click();
       await page.waitForFunction(()=>{const img=document.querySelector('#formatMark img');return img&&img.complete&&img.naturalWidth>0;});
-      assert.equal(await page.locator('#brandEyebrow').isVisible(),true);
+      assert.equal(await page.locator('#brandEyebrow').isVisible(),mode!=='team');
       if(mode==='koc')assert.equal(await page.locator('.brand-copy #metaStrip').textContent(),'16 spelers · 4 banen');
+      else if(mode==='team'){await page.locator('.v-back').click();continue;}
       else assert.equal(await page.getByRole('button',{name:'Namen',exact:true}).isEnabled(),true);
       await page.locator('#mastheadBack').click();
     }
@@ -109,7 +116,7 @@ const assert=require('node:assert/strict');
     const fresh=await browser.newContext({serviceWorkers:'block'}),alias=await fresh.newPage();
     for(const version of ['2.8','3','3.1']){
       await alias.goto(new URL('?preview='+version+'&lang=en#court',url).href);
-      assert.equal(await alias.locator('#appVersion').innerText(),'v3.4.1');
+      assert.equal(await alias.locator('#appVersion').innerText(),'v4.0.0');
       assert.equal(new URL(alias.url()).search,'?lang=en');assert.equal(new URL(alias.url()).hash,'#court');
       assert.equal(await alias.locator('#pollHome').isVisible(),true);assert.equal(await alias.locator('#versionLink,#entryVersionLink').count(),0);
     }
@@ -135,6 +142,6 @@ const assert=require('node:assert/strict');
     }
     await fresh.close();
     assert.deepEqual(errors,[]);
-    console.log(JSON.stringify({url,version:'v3.4.1',modes:4,desktop:true,mobile:true,score:'26-6',freshInstall:true,offline:true}));
+    console.log(JSON.stringify({url,version:'v4.0.0',modes:4,desktop:true,mobile:true,score:'26-6',freshInstall:true,offline:true}));
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

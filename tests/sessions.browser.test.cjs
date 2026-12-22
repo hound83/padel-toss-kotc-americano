@@ -35,7 +35,7 @@ test('an organizer can close the laptop, players score, and the organizer contin
     return {page,ctx};
   }
   const laptop=await device(),organizer=laptop.page;
-  await organizer.goto(origin);assert.equal(await organizer.locator('#appVersion').innerText(),'v3.4.1');
+  await organizer.goto(origin);assert.equal(await organizer.locator('#appVersion').innerText(),'v4.0.0');
   await organizer.locator('.format-btn[data-format=americano]').click();
   await organizer.locator('#continueTo2').click();await organizer.locator('#generateBtn').click();
   await organizer.getByRole('button',{name:'Schema delen'}).last().click();
@@ -166,7 +166,8 @@ test('an organizer can close the laptop, players score, and the organizer contin
 
   for(const [mode,guided,entry] of [['toss',false,false],['splitToss',false,true],['koc',false,false],['koc',true,true]]){
     const laptop=await device(),planner=laptop.page;await planner.goto(origin);
-    await planner.locator('.format-btn[data-format="'+mode+'"]').click();
+    await planner.locator('.format-btn[data-format="'+(mode==='splitToss'?'toss':mode)+'"]').click();
+    if(mode==='splitToss')await planner.locator('#severalGroups').click();
     if(mode==='koc'){
       await planner.locator('#kocCourtButtons [data-courts="2"]').click();
       if(guided)await planner.locator('#kocVariant-planner-title').click();

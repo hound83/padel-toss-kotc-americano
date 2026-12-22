@@ -1405,17 +1405,6 @@
         </span>
         <img class="mode-illustration" src="./assets/mode-toss.svg" width="420" height="355" alt="" aria-hidden="true" decoding="async">
       </button>
-      <button class="format-btn" type="button" data-format="koc">
-        <span class="mode-copy">
-          <span class="fb-name" data-i18n="formatKoc">King of the Court</span>
-          <span class="fb-desc">
-            <span data-i18n="homeKocDesc">Winnaars schuiven een baan omhoog, verliezers een baan omlaag.</span>
-            <span data-i18n="homeKocDescDetail">Op de hoogste baan verdedigen de winnaars hun plek.</span>
-          </span>
-          <span class="mode-link"><span data-i18n="homeKocAction">Kies King of the Court</span><span class="arrow" aria-hidden="true">→</span></span>
-        </span>
-        <img class="mode-illustration" src="./assets/mode-koc.svg" width="420" height="355" alt="" aria-hidden="true" decoding="async">
-      </button>
       <button class="format-btn" type="button" data-format="americano">
         <span class="mode-copy">
           <span class="fb-name" data-i18n="homeAmericanoName">Americano / Toss met klassement</span>
@@ -1427,26 +1416,40 @@
         </span>
         <img class="mode-illustration" src="./assets/mode-americano.svg" width="420" height="355" alt="" aria-hidden="true" decoding="async">
       </button>
-      <button class="format-btn" type="button" data-format="splitToss">
+      <button class="format-btn" type="button" data-format="team">
         <span class="mode-copy">
-          <span class="fb-name" data-i18n="homeSplitTossName">Gesplitste Toss</span>
-          <span class="fb-desc">
-            <span data-i18n="homeSplitTossDesc">Speel in Zilver of Goud. Voeg eventueel Platina toe.</span>
-            <span data-i18n="homeSplitTossDescDetail">Uitslagen bijhouden kan per groep.</span>
-          </span>
-          <span class="mode-link"><span data-i18n="homeSplitTossAction">Kies Gesplitste Toss</span><span class="arrow" aria-hidden="true">→</span></span>
+          <span class="fb-name" data-i18n="formatTeam">Teamtoernooi</span>
+          <span class="fb-desc"><span data-i18n="teamDesc">Speel met vaste koppels voor de winst.</span>
+          <span data-i18n="teamDetail">Met teamklassement en optionele finales.</span></span>
+          <span class="mode-link"><span data-i18n="teamAction">Kies Teamtoernooi</span><span class="arrow" aria-hidden="true">→</span></span>
         </span>
-        <img class="mode-illustration" id="splitTossIllustration" src="./assets/mode-split.svg" width="420" height="355" alt="" aria-hidden="true" decoding="async">
+        <img class="mode-illustration" src="./assets/mode-team.svg" width="420" height="355" alt="" aria-hidden="true" decoding="async">
+      </button>
+      <button class="format-btn" type="button" data-format="koc">
+        <span class="mode-copy">
+          <span class="fb-name" data-i18n="formatKoc">King of the Court</span>
+          <span class="fb-desc">
+            <span data-i18n="homeKocDesc">Winnaars schuiven een baan omhoog, verliezers een baan omlaag.</span>
+            <span data-i18n="homeKocDescDetail">Op de hoogste baan verdedigen de winnaars hun plek.</span>
+          </span>
+          <span class="mode-link"><span data-i18n="homeKocAction">Kies King of the Court</span><span class="arrow" aria-hidden="true">→</span></span>
+        </span>
+        <img class="mode-illustration" src="./assets/mode-koc.svg" width="420" height="355" alt="" aria-hidden="true" decoding="async">
       </button>
     </div>
     <div class="poll-home-actions"><a class="btn btn-ghost" id="pollHome" href="/aanmaken" hidden>Aanmeldpoll maken</a><a class="btn btn-ghost" id="myPollsHome" href="/mijn-polls" hidden>Mijn polls</a></div>
   </section>
 
+  <section class="panel" id="teamSetup"></section>
   <!-- STEP 1 -->
   <section class="panel" id="panel1">
     <h2 class="panel-title" data-i18n="p1Title">Instellingen</h2>
     <p class="panel-sub" data-i18n="p1Sub">Hoeveel banen zijn er en hoeveel spelers doen mee?</p>
 
+    <div class="v-segments" id="levelChoice">
+      <button type="button" data-i18n="oneGroup" id="oneGroup"></button>
+      <button type="button" data-i18n="severalGroups" id="severalGroups"></button>
+    </div>
     <p class="sub-heading" data-i18n="p1CourtsHeading">Hoeveel banen heb je?</p>
     <div class="courts-select" id="courtsSelect">
       <button class="court-btn" type="button" data-courts="2"><div class="cb-num">2</div><div class="cb-label" data-i18n="courtUnitPlural">banen</div></button>
@@ -1594,7 +1597,8 @@
       <p class="score-unit" data-i18n="kocScoreHint"></p>
       <div class="koc-result" id="kocRoundCards"></div>
       <button class="btn btn-primary" id="kocRoundNext" type="button" data-i18n="kocNextRound"></button>
-      <details class="koc-round-history" id="kocRoundHistory" hidden></details>
+      <button class="btn btn-ghost" id="kocSub" type="button" data-i18n="kocSub"></button>
+      <details class="koc-round-history"  id="kocRoundHistory" hidden></details>
     </section>
     <div class="koc-result" id="kocResult"></div>
   </section>
@@ -1692,10 +1696,12 @@
   <section class="panel" id="panel3">
     <div class="schedule-actions action-bar">
       <button class="btn btn-primary" type="button" id="rerollBtn" data-i18n="rerollBtn">Opnieuw loten</button>
+      <button class="btn btn-ghost" id="teamStandings" type="button" hidden></button>
       <button class="btn btn-ghost" id="presentBtn" data-i18n="presentBtn">Presentatiemodus</button>
       <details class="action-menu">
         <summary class="btn btn-ghost" data-i18n="moreOptions">Meer opties</summary>
         <div class="action-menu-items">
+          <button type="button" class="btn btn-ghost" id="copyNowBtn"></button>
           <button type="button" class="btn btn-ghost" id="playcountToggleBtn" data-i18n="playcountToggleShow">📊 Speelverdeling bekijken</button>
           <button class="btn btn-ghost" id="printBtn"><svg class="export-icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-print"/></svg><span data-i18n="printBtn">Schema afdrukken</span></button>
           <button class="btn btn-ghost" type="button" id="pdfBtn"><svg class="export-icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-pdf"/></svg><span data-i18n="pdfBtn">PDF downloaden</span></button>
@@ -1810,9 +1816,10 @@
     <div class="share-footer"><button id="shareEnd" class="btn btn-ghost" type="button" data-i18n="endShare" hidden></button><button id="shareClose" class="btn btn-ghost" type="button" data-i18n="closeShare"></button></div>
   </dialog>
   <footer class="app-footer">
-    <span id="appVersion">v3.4.1</span>
+    <span id="appVersion">v4.0.0</span>
     <details><summary data-i18n="whatsNew">Wat is nieuw?</summary>
       <ul>
+        <li data-i18n="changeV4"></li>
         <li data-i18n="changeIllustrations">Nieuwe baanillustraties, marineblauw/lime en een puntenscore van 26–6.</li>
         <li data-i18n="changeBulkNames">Slim namenplakpaneel met controle, spelersaantal aanpassen en ongedaan maken.</li>
         <li data-i18n="changeKocEntry">KOC: vaste startbanen voor spelers 1 en 2 en optionele plaatsing op de laagste baan.</li>
@@ -1933,6 +1940,10 @@
 </dialog>
 
 <div id="printPages" hidden></div>
+<script src="./vendor/ui.js"></script>
+<script src="./planner-ui.js"></script>
+<script src="./tournament.js"></script>
+<script src="./team-ui.js"></script>
 <script src="./name-hint.js"></script>
 <script src="./schedule-document.js"></script>
 <script src="./poll-player-cards.js"></script>
@@ -2207,7 +2218,7 @@
       cancelBtn: 'Annuleren',
       confirmStartOverBtn: 'Ja, opnieuw beginnen',
       editTitle: 'Spelers wijzigen',
-      editSub: 'Namen aanpassen, spelers toevoegen of verwijderen. Rondes die al volledig zijn ingevuld blijven ongewijzigd — de rest wordt zo eerlijk mogelijk opnieuw ingedeeld, rekening houdend met wat er al gespeeld is.',
+      editSub: 'Voeg een speler toe of gebruik de wisselpijlen voor een invaller. Een naamscorrectie geldt voor alle rondes. Begonnen rondes en ingevulde scores blijven staan.',
       editFrozen: 'Ronde {range} blijft staan (al gespeeld)',
       editRegen: 'ronde {range} wordt opnieuw ingedeeld',
       editAllPlayed: 'Alle rondes zijn al ingedeeld — er is niets meer om opnieuw te schudden.',
@@ -2227,6 +2238,7 @@
       editRoundsPlayedLabel: 'Rondes al gespeeld',
       editRoundsPlayedOf: 'van de {n} rondes',
       formatHeading: 'Wat voor speelvorm?',
+      bookingError:'De rondes passen niet vóór de eindtijd. Verkort de rondes of wijzig de tijd.',kocSub:'Invaller vanaf volgende ronde',changeV4:'Teamtoernooi, niveaugroepen bij Toss en Americano, invallers, Mijn baan en QR-codes.',formatTeam:'Teamtoernooi',teamDesc:'Speel met vaste koppels voor de winst.',teamDetail:'Met teamklassement en optionele finales.',teamAction:'Kies Teamtoernooi',oneGroup:'Eén groep',severalGroups:'Niveaugroepen',teamRulesTitle:'Spelregels teamtoernooi',teamRules:'Je speelt met je vaste partner tegen wisselende tegenstanders. Bij een ongelijk aantal wedstrijden tellen de gemiddelden. In een finale moet één team winnen.',
       formatToss: 'Toss',
       formatTossDesc: 'Alleen een schema, geen uitslagen invullen',
       formatSplitToss: 'Gesplitste toss',
@@ -2561,7 +2573,7 @@
       cancelBtn: 'Cancel',
       confirmStartOverBtn: 'Yes, start over',
       editTitle: 'Edit players',
-      editSub: 'Rename, add or remove players. Rounds that are already fully scored stay exactly as they are — the rest gets reshuffled as fairly as possible, based on what\'s already been played.',
+      editSub: 'Add a player or use the arrows to substitute. Spelling fixes apply to all rounds. Started rounds and entered scores are protected.',
       editFrozen: 'Round {range} stays as is (already played)',
       editRegen: 'round {range} will be reshuffled',
       editAllPlayed: 'All rounds are already scheduled — nothing left to reshuffle.',
@@ -2581,6 +2593,7 @@
       editRoundsPlayedLabel: 'Rounds already played',
       editRoundsPlayedOf: 'of {n} rounds',
       formatHeading: 'What kind of format?',
+      bookingError:'Rounds exceed the booking. Shorten them or change the end time.',kocSub:'Substitute from next round',changeV4:'Team tournament, skill groups under Toss and Americano, substitutions, My court and QR codes.',formatTeam:'Team tournament',teamDesc:'Play with the same partner throughout.',teamDetail:'Team standings and optional finals.',teamAction:'Choose Team tournament',oneGroup:'One group',severalGroups:'Skill groups',teamRulesTitle:'Team tournament rules',teamRules:'Stay with your partner and face different opponents. We use averages when match counts differ. A final must have a winner.',
       formatToss: 'Toss',
       formatTossDesc: 'Just a schedule, no results to fill in',
       formatSplitToss: 'Split Toss',
@@ -2698,7 +2711,7 @@
     renderRoundRules();
     renderRoundSettings();
     paintRoundClocks(true);
-    document.getElementById('splitTossIllustration').src = splitTossArtwork();
+    if(state.format==='team' && [1,2].includes(state.step))teamScreen();
     renderAppTitle();
   }
 
@@ -2722,6 +2735,7 @@
     }
     var formats = {
       toss:{key:'formatToss',icon:'🎾'},
+      team:{key:'formatTeam',icon:'🏆'},
       splitToss:{key:'formatSplitToss',icon:'🗂️'},
       americano:{key:'formatAmericano',icon:'🏆'},
       koc:{key:'formatKoc',icon:'👑'}
@@ -2731,7 +2745,7 @@
     document.title = t(format.key) + ' · Padel Planner';
     // The same art identifies the selected format on every subsequent step.
     var illustration = document.createElement('img');
-    var assets = {toss:'toss', americano:'americano', koc:'koc'};
+    var assets = {team:'team',toss:'toss', americano:'americano', koc:'koc'};
     illustration.src = state.format === 'splitToss' ? splitTossArtwork() : './assets/mode-' + (assets[state.format] || 'toss') + '.svg';
     illustration.alt = '';
     illustration.width = 120;
@@ -2821,7 +2835,7 @@
   function kocPlayerName(index){
     var person = ensureKocRoster().roster[index];
     var val = person && typeof person.name === 'string' ? person.name.trim() : '';
-    return val || tf('namePlaceholder', { n: index + 1 });
+    return val || tf('namePlaceholder', { n: Number(index) + 1 });
   }
 
   function kocAttendees(){
@@ -3921,17 +3935,21 @@
     return { played: played, pairs: pairs, playedDefault: 0, previousRest: last ? last.resting.slice() : [] };
   }
 
+  // The cut is global. Even half a score on one court protects the whole round.
   function findCutRound(pool){
-    for (var r = pool.startRound; r <= pool.endRound; r++){
-      var rd = pool.rounds[r - pool.startRound];
-      var complete = rd.courts.every(function(c){
-        var key = scoreKey(pool.id, c.courtIndex, rd.round);
-        var sc = state.scores[key];
-        return sc && typeof sc.t1 === 'number' && typeof sc.t2 === 'number';
-      });
-      if (!complete) return r;
+    const timer=roundTimer();
+    let frozen=Math.max(0,liveCurrentRound()-1,timer.clock.started || timer.clock.deadline || timer.clock.remaining<timer.clock.initial*1000 ? timer.round : 0);
+    for(const p of state.pools){
+      if(state.splitDone && p.id==='main')continue;
+      frozen=Math.max(frozen,p.frozenThrough||0);
+      for(const rd of p.rounds){
+        if(rd.courts.some(c=>{
+          const sc=state.scores[scoreKey(p.id,c.courtIndex,rd.round)];
+          return Number.isInteger(sc?.t1)||Number.isInteger(sc?.t2);
+        }))frozen=Math.max(frozen,rd.round);
+      }
     }
-    return pool.endRound + 1;
+    return Math.max(pool.startRound,Math.min(pool.endRound+1,frozen+1));
   }
 
   function roundRangeText(a, b){
@@ -3962,7 +3980,7 @@
   function renderStepNavigation(){
     var nav = document.getElementById('stepsNav');
     var current = state.step;
-    nav.hidden = current === 0 || current === 4 || document.getElementById('panelEdit').classList.contains('visible');
+    nav.hidden = state.format==='team' || current === 0 || current === 4 || document.getElementById('panelEdit').classList.contains('visible');
     nav.querySelectorAll('.step').forEach(function(button){
       var step = Number(button.getAttribute('data-step'));
       var active = step === current;
@@ -4019,6 +4037,7 @@
   }
 
   function goToStep(n){
+    if(state.format==='team' && state.pools.length && [1,2].includes(n))return;
     if (editSession && n === 3){
       if (editKind()){
         showConfirmModal(editText('De wijzigingen verwerpen en het bestaande schema openen?', 'Discard the changes and open the existing schedule?'), editText('Terug zonder opslaan','Return without saving'), discardScheduleEdits);
@@ -4037,8 +4056,13 @@
     state.step = n;
     renderAppTitle();
     renderRoundRules();
-    if (n === 1 || n === 4) renderRoundSettings();
-    if (n === 2){
+    if ((n === 1 || n === 4) && state.format!=='team') renderRoundSettings();
+    const setup=state.format==='team' && [1,2].includes(n);
+    document.getElementById('teamSetup').classList.toggle('visible',setup);
+    document.body.classList.toggle('team-setup',setup);
+    if(setup)teamScreen();
+    if(n===1 && !setup)syncGroups();
+    if (n === 2 && !setup){
       document.getElementById('editPlayersBtn').hidden = !state.pools.length;
       if (editSession) buildNameInputs(); else renderTossStartOptions();
     }
@@ -4050,7 +4074,7 @@
     }
     document.getElementById('panelEdit').classList.remove('visible');
     [0,1,2,3].forEach(function(i){
-      document.getElementById('panel'+i).classList.toggle('visible', i === n);
+      document.getElementById('panel'+i).classList.toggle('visible', i === n && !setup);
     });
     document.getElementById('panelKoc').classList.toggle('visible', n === 4);
     renderStepNavigation();
@@ -4089,7 +4113,7 @@
       applyStaticTranslations();
       renderCourtsPreview();
       renderKoc();
-      if (state.step === 2) buildNameInputs();
+      if (state.step === 2 && state.format!=='team') buildNameInputs();
       if (state.pools.length){
         renderMeta();
         renderSchedule();
@@ -4200,14 +4224,33 @@
 
   document.querySelectorAll('.format-btn').forEach(function(btn){
     btn.addEventListener('click', function(){
-      if(state.format!==btn.dataset.format)delete state.previewChannel;
-      state.format = btn.getAttribute('data-format');
+      selectFormat(btn.dataset.format);
+    });
+  });
+  function syncGroups(){
+    const split=state.format==='splitToss';
+    document.getElementById('oneGroup').setAttribute('aria-pressed',String(!split));
+    document.getElementById('severalGroups').setAttribute('aria-pressed',String(split));
+    singlePlayersBlock.style.display=split?'none':'';
+    splitPlayersBlock.style.display=split?'':'none';
+  }
+  document.getElementById('oneGroup').onclick=()=>selectFormat(state.baseFormat||'toss');
+  document.getElementById('severalGroups').onclick=()=>selectFormat('splitToss');
+  function selectFormat(format){
+      if(state.format!==format)delete state.previewChannel;
+      if(format==='toss'||format==='americano')state.baseFormat=format;
+      if(format==='splitToss' && state.format!=='splitToss')state.levelResults=Array(3).fill(state.baseFormat==='americano');
+      state.format=format;
+      if(format==='team'){
+        state.team ||= TeamUI.initial();
+        goToStep(1);return;
+      }
       if (!state.pools.length){
         presetCountsAutomatic = true;
         applyPlayerCountPreset();
       }
       document.querySelectorAll('.format-btn').forEach(function(b){
-        b.classList.toggle('active', b === btn);
+        b.classList.toggle('active', b.dataset.format === format);
       });
       if (state.format === 'koc'){
         renderAppTitle();
@@ -4221,8 +4264,7 @@
       renderAppTitle();
       renderCourtsPreview();
       goToStep(1);
-    });
-  });
+  }
   (function initFormatButton(){
     var el = document.querySelector('.format-btn[data-format="' + state.format + '"]');
     if (el && state.step > 0) el.classList.add('active');
@@ -4616,6 +4658,7 @@
   function tossSessionError(){
     var plan = tossSessionSettings();
     if (state.format !== 'koc' && (typeof plan.startTime !== 'string' || (plan.startTime !== '' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(plan.startTime)))) return 'tossStartTimeError';
+    if(state.format!=='koc' && plan.endTime && plan.startTime && (Tournament.time(plan.endTime)-Tournament.time(plan.startTime))<(state.pools.length?state.totalRoundsPlanned:Number(roundsInput.value)||7)*plan.roundMinutes)return 'bookingError';
     if (!Number.isInteger(plan.roundMinutes) || plan.roundMinutes < 1 || plan.roundMinutes > 240) return 'tossRoundMinutesError';
     var count = state.format === 'koc' ? state.koc.courts : state.courts;
     var numbers = plan.courtNumbers.slice(0,count).map(function(value){return String(value ?? '').trim().toLowerCase();});
@@ -4700,6 +4743,19 @@
     duration.min = '1';
     duration.max = '240';
     duration.step = '1';
+    const end=field('bookingEnd',editText('Eindtijd (optioneel)','End time (optional)'),'time',plan.endTime||'',input=>{plan.endTime=input.value});
+    function updateBooking(){
+      const span=Tournament.time(plan.endTime)-Tournament.time(plan.startTime);
+      end.setCustomValidity('');
+      if(!Number.isFinite(span))return;
+      const minutes=Math.floor(span/(Number(roundsInput.value)||7));
+      if(minutes>0 && minutes<=240){
+        duration.value=plan.roundMinutes=minutes;
+        validateTossStart();
+      }
+    }
+    end.onchange=startTime.onchange=updateBooking;
+    roundsInput.onchange=updateBooking;
     }
     var courtGroup = liveElement('fieldset','toss-court-numbers');
     courtGroup.appendChild(liveElement('legend','',t('tossCourtNumbers')));
@@ -4779,7 +4835,17 @@
       help=liveElement('p','card-help');help.id='rosterCardHelp';help.setAttribute('aria-live','polite');
     }
     anchor.prepend(help);
-    help.textContent=editText('Sleep met de handgreep of tik op twee plekken. Tik op het schakeltje tussen twee namen om als duo te starten.','Drag a handle or select two places. Use the link between two names to start them as a pair.');
+    help.textContent=editText('Tik op twee grepen om te wisselen. Het schakeltje maakt een startduo.','Tap two handles to swap. Link two names to start together.');
+    const extra=PlannerUI.button('',()=>{
+      anchor.classList.toggle('all-links');
+      label();
+    });
+    function label(){
+      const open=anchor.classList.contains('all-links');
+      extra.textContent=open?editText('Minder schakels','Fewer links'):editText('Alle schakels','All links');
+      extra.setAttribute('aria-pressed',String(open));
+    }
+    label();help.append(extra);
     enablePlayerCards(anchor,nameCardMove,{
       members(slot){
         const [group,i]=slot.split(':').map(Number);
@@ -5078,12 +5144,12 @@
   document.getElementById('roundsMinus').addEventListener('click', function(){
     var v = Math.max(4, parseInt(roundsInput.value, 10) - 1);
     roundsInput.value = v; state.rounds = v;
-    syncSplitRoundBounds();
+    syncSplitRoundBounds();roundsInput.onchange?.();
   });
   document.getElementById('roundsPlus').addEventListener('click', function(){
     var v = Math.min(16, parseInt(roundsInput.value, 10) + 1);
     roundsInput.value = v; state.rounds = v;
-    syncSplitRoundBounds();
+    syncSplitRoundBounds();roundsInput.onchange?.();
   });
   roundsInput.addEventListener('change', function(){
     var v = parseInt(roundsInput.value, 10);
@@ -5123,7 +5189,7 @@
   }
   function scheduleDetails(){
     var plan = tossSessionSettings(), clock = roundTimer();
-    return JSON.stringify([state.names,state.levelNames,plan.startTime,plan.roundMinutes,
+    return JSON.stringify([state.names,state.levelNames,plan.startTime,plan.endTime,plan.roundMinutes,
       plan.courtNumbers.slice(0,state.courts).map(String),scoreMode(),clock.enabled,clock.play]);
   }
   function editKind(){
@@ -5439,6 +5505,16 @@
   }
 
   function renderSchedule(){
+    document.getElementById('copyNowBtn').textContent=editText('Kopieer ronde voor WhatsApp','Copy round for WhatsApp');
+    document.getElementById('rerollBtn').hidden=state.format==='team';
+    playcountToggleBtn.hidden=state.format==='team';
+    const teamStandings=document.getElementById('teamStandings');
+    teamStandings.hidden=state.format!=='team';
+    teamStandings.textContent=editText('Stand & finales','Standings & finals');
+    teamStandings.onclick=()=>{
+      const board=document.getElementById('boardCol');
+      board.focus({preventScroll:true});board.scrollIntoView({block:'start'});
+    };
     var warning = document.getElementById('tossScheduleWarning');
     var rosterSize = state.activeRoster.length;
     var slots = usableCourts(rosterSize,state.courts)*4;
@@ -5457,7 +5533,7 @@
 
       var head = document.createElement('div');
       head.className = 'round-head';
-      head.innerHTML = '<span class="round-num">' + t('roundLabel') + ' ' + String(r).padStart(2, '0') + '</span><span class="round-line"></span>';
+      head.innerHTML = '<span class="round-num">' + (state.format==='team' && state.pools[0].rounds[r-1].final ? editText('Finale','Final') : t('roundLabel')) + ' ' + String(r).padStart(2, '0') + '</span><span class="round-line"></span>';
       var time = roundTimeText(r);
       if (time) head.insertBefore(liveElement('span','round-time',time),head.lastChild);
       block.appendChild(head);
@@ -5549,7 +5625,8 @@
   function rerollSchedule(){
     // Freeze the entire session through its latest entered (even partial)
     // score, including other pools on the same courts at that time.
-    var frozen = Math.max(0,liveCurrentRound()-1,state.splitDone ? state.splitRoundStored : 0);
+    if(state.format==='team')return;
+    var frozen = Math.max(0,liveCurrentRound()-1,state.splitDone ? state.splitRoundStored : 0,...state.pools.map(p=>findCutRound(p)-1));
     state.pools.forEach(function(pool){
       frozen = Math.max(frozen,pool.frozenThrough || 0);
       pool.rounds.forEach(function(rd){
@@ -5904,6 +5981,7 @@
 
   function renderLeaderboard(){
     var boardCol = document.getElementById('boardCol');
+    if(state.format==='team')return TeamUI.board(state,boardCol,teamRender,teamCut);
     var previousScroll = boardCol.scrollTop;
     boardCol.innerHTML = '';
     var panels = [];
@@ -6225,9 +6303,10 @@
       var input = ctrl.querySelector('.es-rounds-input');
       var minus = ctrl.querySelector('.es-rounds-minus');
       var plus = ctrl.querySelector('.es-rounds-plus');
+      input.min = autoDetected;
       function setVal(v){
         if (isNaN(v)) v = 0;
-        v = Math.max(0, Math.min(total, v));
+        v = Math.max(autoDetected, Math.min(total, v));
         editRoundsPlayedOverride[pool.id] = v;
         input.value = v;
         updateDerivedText();
@@ -6297,6 +6376,21 @@
     removeBtn.textContent = '\u2715';
     removeBtn.setAttribute('aria-label', t('editRemoveAria'));
     removeBtn.addEventListener('click', function(){ row.remove(); checkEditDuplicates(); });
+    if(originalName){
+      const substitute=PlannerUI.button('',()=>{
+        const d=PlannerUI.dialog(editText('Invaller voor ','Substitute for ')+originalName);
+        const field=PlannerUI.el('input');field.type='text';field.placeholder=editText('Naam invaller','Substitute name');field.maxLength=80;
+        const apply=PlannerUI.button(editText('Speler vervangen','Replace player'),()=>{
+          if(!field.value.trim())return;
+          const replacement=buildEditRow(null);
+          replacement.querySelector('input').value=field.value.trim();
+          row.replaceWith(replacement);checkEditDuplicates();d.close();
+        },null,'v-primary');
+        d.append(field,PlannerUI.el('p','v-tip',editText('Vanaf de gekozen ronde. De invaller krijgt een eigen score.','From the selected round. The new player has a separate score.')),apply);
+      },'ArrowLeftRight');
+      substitute.setAttribute('aria-label',editText('Vervang ','Replace ')+originalName);
+      row.append(substitute);
+    }
     row.appendChild(removeBtn);
     return row;
   }
@@ -6764,7 +6858,7 @@
     if (!relevantRemovals.length && !addedNames.length) return true;
 
     var manualPlayed = editRoundsPlayedOverride[pool.id];
-    var cutRound = (typeof manualPlayed === 'number') ? (pool.startRound + manualPlayed) : findCutRound(pool);
+    var cutRound = Math.max(pool.startRound + (manualPlayed || 0),findCutRound(pool));
     if (cutRound > pool.endRound){
       // Nothing left to reshuffle, but still record any added names so
       // they're not silently missing from the roster/leaderboard — they'll
@@ -6790,25 +6884,7 @@
     var plannedRemainingRounds = pool.endRound - cutRound + 1;
     var seed = computeHistorySeed(frozenRounds, continuing);
 
-    // Already-played rounds are frozen fact, so a player added partway through
-    // can only catch up within whatever rounds remain. If there aren't enough
-    // left, extend this pool's schedule with a few extra rounds so everyone
-    // still ends up within 1 game of each other, rather than leaving latecomers
-    // (or, after a removal-heavy edit, veterans) stuck far behind/ahead.
-    var framePlay = {};
-    newRosterForPool.forEach(function(name){
-      framePlay[name] = (seed.played[name] !== undefined) ? seed.played[name] : 0;
-    });
-    var maxFrozenPlay = 0;
-    Object.keys(framePlay).forEach(function(name){ maxFrozenPlay = Math.max(maxFrozenPlay, framePlay[name]); });
-    var generousRounds = Math.max(plannedRemainingRounds, maxFrozenPlay + newRosterForPool.length + 4);
-
-    for (var r = cutRound; r <= pool.endRound; r++){
-      for (var c = 1; c <= 4; c++){
-        delete state.scores[scoreKey(pool.id, c, r)];
-      }
-    }
-
+    // Keep the booking fixed, even when a late arrival cannot catch up.
     // pool.courts is a per-round array for split-toss pools; take the slice that
     // lines up with the rounds actually being regenerated so the rotation is kept.
     var courtsForRegen = Array.isArray(pool.courts)
@@ -6823,33 +6899,14 @@
       editError.classList.add('visible');
       return false;
     }
-    var generated = generateGlobalSchedule(shuffle(newRosterForPool), generousRounds, cutRound - 1, courtsForRegen, seed,startOptions);
-
-    var running = {};
-    newRosterForPool.forEach(function(name){ running[name] = framePlay[name]; });
     var finalCount = plannedRemainingRounds;
-    for (var i = 0; i < generated.length; i++){
-      generated[i].courts.forEach(function(court){
-        court.team1.concat(court.team2).forEach(function(name){ running[name]++; });
-      });
-      finalCount = i + 1;
-      if (finalCount >= plannedRemainingRounds){
-        var vals = Object.keys(running).map(function(k){ return running[k]; });
-        var spread = Math.max.apply(null, vals) - Math.min.apply(null, vals);
-        if (spread <= 1) break;
-      }
-    }
-
-    var newRounds = generated.slice(0, finalCount);
-    var actualEnd = cutRound + finalCount - 1;
-    if (startOptions.lastRest.length && actualEnd !== startOptions.finalRound && !(state.regroupEnabled && !state.splitDone && pool.id === 'main')){
-      // Keep the extension that earned equal playing time. Only redraw its final
-      // round with the now-known end date and the actual preceding waiting list.
-      var beforeLast = frozenRounds.concat(newRounds.slice(0,-1));
-      var last = newRounds[finalCount-1];
-      var finalOptions = Object.assign({},startOptions,{finalRound:actualEnd});
-      newRounds[finalCount-1] = generateGlobalSchedule(newRosterForPool,1,actualEnd-1,last.courts.length,computeHistorySeed(beforeLast,newRosterForPool),finalOptions)[0];
-    }
+    var newRounds = generateGlobalSchedule(shuffle(newRosterForPool), finalCount, cutRound - 1, courtsForRegen, seed,startOptions);
+    // Keep booked court ranges separate when just one skill group changes.
+    newRounds.forEach((rd,i)=>{
+      const old=pool.rounds[frozenRounds.length+i];
+      const first=old.courts[0]?.courtIndex;
+      if(first)rd.courts.forEach((court,j)=>court.courtIndex=first+j);
+    });
     pool.frozenThrough = Math.max(pool.frozenThrough || 0,cutRound-1);
     pool.rounds = frozenRounds.concat(newRounds);
     pool.endRound = (cutRound - 1) + finalCount;
@@ -7077,9 +7134,10 @@
     if (typeof data.version !== 'number' || data.version > SAVE_VERSION) return 'loadErrVersion';
     var st = data.state;
     if (!st || typeof st !== 'object') return 'loadErrCorrupt';
-    if (['toss', 'splitToss', 'americano', 'koc'].indexOf(st.format) === -1) return 'loadErrCorrupt';
+    if (['toss', 'splitToss', 'americano', 'team', 'koc'].indexOf(st.format) === -1) return 'loadErrCorrupt';
     if (!Array.isArray(st.pools)) return 'loadErrCorrupt';
     if (!Array.isArray(st.levelCounts) || st.levelCounts.length !== LEVELS.length) return 'loadErrCorrupt';
+    if(st.format==='team' && !Tournament.valid(st))return 'loadErrCorrupt';
     if (st.format === 'koc'){
       if (!st.koc || !Array.isArray(st.koc.roster) || !Number.isInteger(st.koc.courts) ||
           st.koc.courts < 1 || st.koc.courts > 12) return 'loadErrCorrupt';
@@ -7278,17 +7336,18 @@
     }
     function addRound(n,rows){
       var time = state.format === 'koc' ? '' : roundTimeText(n);
-      rounds.push({heading:t('roundLabel')+' '+n+(time ? '   '+time : ''),rows:rows});
+      rounds.push({heading:(state.format==='team' && state.pools[0].rounds[n-1]?.final ? editText('Finale','Final') : t('roundLabel'))+' '+n+(time ? '   '+time : ''),rows:rows});
     }
     if (state.format === 'koc'){
       var k = ensureKocRoster();
       if (!k.assignment) return [];
       if (currentKocRound()){
         k.roundPlan.forEach(function(rd){
+          const actual=id=>kocHistoricalName(rd,id);
           var rows = rd.matches.slice().reverse().map(function(m){
-            return {label:courtName(m.court),value:pairLine(m.teams[0].map(kocPlayerName),m.teams[1].map(kocPlayerName),m.score)};
+            return {label:courtName(m.court),value:pairLine(m.teams[0].map(actual),m.teams[1].map(actual),m.score)};
           });
-          if (rd.waiting.length) rows.push({label:t('printRest'),value:rd.waiting.map(kocPlayerName).join(', ')});
+          if (rd.waiting.length) rows.push({label:t('printRest'),value:rd.waiting.map(actual).join(', ')});
           addRound(rd.number,rows);
         });
       }else{
@@ -7315,8 +7374,8 @@
         if(rows.length)addRound(n,rows);
       }
     }
-    var mode={toss:'formatToss',splitToss:'formatSplitToss',americano:'formatAmericano',koc:'formatKoc'};
-    return rounds.length ? ScheduleDocument.layout(t(mode[state.format]),rounds) : [];
+    var mode={team:'formatTeam',toss:'formatToss',splitToss:'formatSplitToss',americano:'formatAmericano',koc:'formatKoc'};
+    return rounds.length ? ScheduleDocument.layout(t(mode[state.format]),rounds,PadelSessions.viewLink?.()) : [];
   }
   function preparePrint(){
     if (state.step !== 3 && !(state.format === 'koc' && state.step === 4)) return;
@@ -7436,7 +7495,8 @@
       syncCourtSelection();
       renderCourtsPreview();
       if (state.format !== 'koc' && !state.pools.length){
-        if (priorStep === 2 && (state.playerCount !== null || state.format === 'splitToss')){
+        if(priorStep===2 && state.format==='team')goToStep(2);
+        else if (priorStep === 2 && (state.playerCount !== null || state.format === 'splitToss')){
           buildNameInputs();
           goToStep(2);
         } else goToStep(1);
@@ -7481,6 +7541,7 @@
     },0);
   }
   function liveAutoEligible(){
+    if(state.format==='team')return true;
     if (state.format === 'americano') return state.pools.some(function(p){return p.resultsEnabled;});
     if (state.format === 'splitToss') return state.pools.length > 0 &&
       state.pools.every(function(p){return p.resultsEnabled;});
@@ -7720,6 +7781,7 @@
   function renderLiveStandings(){
     var root=document.getElementById('liveStandings');
     root.innerHTML='';
+    if(state.format==='team')return TeamUI.board(state,root);
     if (state.format==='koc')return;
     var pools=[];
     if (state.format==='americano' && state.splitDone){
@@ -7903,8 +7965,15 @@
     root.dataset.format = state.format;
     document.getElementById('liveArt').src=TossPoll.art(state.format,state.lang==='en');
     var current=koc?0:liveCurrentRound();
+    document.getElementById('liveViewQr')?.remove();
+    const publicLink=PadelSessions.viewLink?.();
+    if(publicLink){
+      const code=PlannerUI.qrButton(editText('Bekijk het speelschema','View schedule'),publicLink);
+      code.id='liveViewQr';code.replaceChildren(PlannerUI.svg(PlannerUI.qr(publicLink)));
+      document.querySelector('.live-format-heading').append(code);
+    }
     document.getElementById('liveTitle').textContent=
-      t(koc?'formatKoc':state.format==='splitToss'?'formatSplitToss':
+      t(koc?'formatKoc':state.format==='team'?'formatTeam':state.format==='splitToss'?'formatSplitToss':
         state.format==='americano'?'formatAmericano':'formatToss');
     var kocRound = koc && currentKocRound();
     document.getElementById('liveSubtitle').textContent = kocRound ? tf('kocRoundTitle',{n:kocRound.number}) :
@@ -8205,7 +8274,7 @@
   }
 
   function renderRoundRules(){
-    var rules = {toss:'tossRules',splitToss:'splitRules',americano:'americanoRules',koc:'kocRules'};
+    var rules = {team:'teamRules',toss:'tossRules',splitToss:'splitRules',americano:'americanoRules',koc:'kocRules'};
     var key = rules[state.format] || 'tossRules';
     var title = state.format === 'koc' && state.koc.guided ? 'kocPlannerRulesTitle' : key+'Title';
     var details = document.getElementById('playRules');
@@ -8473,6 +8542,7 @@
     document.getElementById('kocRoundReset').hidden = !round;
     cards.replaceChildren();
     if (!round) return;
+    document.getElementById('kocSub').textContent=t('kocSub')+Object.entries(state.koc.pendingSubstitutes||{}).map(([id,name])=>' · '+kocPlayerName(id)+' → '+name).join('');
     document.getElementById('kocRoundHeading').textContent = tf('kocRoundTitle',{n:round.number});
     renderKocRoundCards(cards,round,false);
     var history = document.getElementById('kocRoundHistory');
@@ -8481,18 +8551,57 @@
     state.koc.roundPlan.slice(0,-1).reverse().forEach(function(previous){
       var row = liveElement('p','',tf('kocRoundTitle',{n:previous.number}) + ' · ');
       row.append(previous.matches.map(function(match){
-        return courtName(match.court) + ' ' + match.score.join('–');
+        return courtName(match.court) + ' ' + match.teams.map(team=>team.map(id=>kocHistoricalName(previous,id)).join(' & ')).join(' vs ')+' '+match.score.join('–');
       }).join(' · '));
       history.appendChild(row);
     });
     updateKocAdvance(round);
   }
 
+  function kocHistoricalName(rd,id){
+    return rd.previousNames?.[id] || kocPlayerName(id);
+  }
+  document.getElementById('kocSub').onclick=()=>{
+    const k=state.koc,rd=currentKocRound();
+    if(!rd)return;
+    const d=PlannerUI.dialog(t('kocSub')),select=document.createElement('select');
+    const active=rd.matches.flatMap(m=>m.teams.flat()).concat(rd.waiting);
+    active.forEach(i=>select.append(new Option(kocPlayerName(i),i)));
+    select.setAttribute('aria-label',editText('Speler','Player'));
+    const field=PlannerUI.el('input'),note=PlannerUI.el('p','v-tip');
+    field.type='text';field.maxLength=80;field.placeholder=editText('Naam invaller','Substitute name');
+    const apply=PlannerUI.button(editText('Bevestigen','Confirm'),()=>{
+      const index=Number(select.value);
+      k.pendingSubstitutes ||= {};
+      if(field.value.trim())k.pendingSubstitutes[index]=field.value.trim();
+      else delete k.pendingSubstitutes[index];
+      renderKocResult();scheduleAutosave();d.close();
+    },null,'v-primary');
+    function preview(){
+      const name=field.value.trim();
+      const duplicate=name && (active.some(id=>kocPlayerName(id).toLowerCase()===name.toLowerCase()) ||
+        Object.entries(k.pendingSubstitutes||{}).some(([id,n])=>id!==select.value&&n.toLowerCase()===name.toLowerCase()));
+      note.textContent=duplicate?editText('Naam al in gebruik.','Name in use.'):editText('De huidige ronde blijft staan. Nieuwe speler vanaf ronde ','Current round is unchanged. Replacement from round ')+(rd.number+1)+'.';
+      apply.disabled=!!duplicate || (!name && !k.pendingSubstitutes?.[select.value]);
+    }
+    select.onchange=()=>{field.value=k.pendingSubstitutes?.[select.value]||'';preview()};
+    field.oninput=preview;select.onchange();d.append(select,field,note,apply);
+  };
+
   function advanceKocRound(){
     if (!currentKocRound()) return;
     var k = ensureKocRoster();
     var round = PadelRounds.nextKocRound(k.roundPlan,k.roster.length,fitAmericanoStrength,Math.random,kocPairingOptions(k));
     if (!round) return;
+    for(const [id,name] of Object.entries(k.pendingSubstitutes||{})){
+      for(const past of k.roundPlan){
+        past.previousNames ||= {};
+        past.previousNames[id] ||= kocPlayerName(id);
+      }
+      k.roster[id].name=name;
+      if(k.viewerIds)delete k.viewerIds[id];
+    }
+    delete k.pendingSubstitutes;
     k.roundPlan.push(round);
     prepareRoundClock(round.number,true);
     renderKocResult();
@@ -8509,6 +8618,7 @@
   document.getElementById('kocRoundReset').addEventListener('click',function(){
     showConfirmModal(t('kocResetRoundsText'),t('kocResetRounds'),function(){
       var k = ensureKocRoster();
+      delete k.pendingSubstitutes;
       k.roundPlan = null;
       k.assignment = null;
       k.displayOrder = null;
@@ -8539,11 +8649,12 @@
       if(!k || !k.assignment)return null;
       if(currentKocRound()){
         for(const rd of k.roundPlan){
+          const actual=id=>kocHistoricalName(rd,id);
           const rows=rd.matches.slice().reverse().map(m=>scoredRow({
-            label:courtName(m.court),teams:m.teams.map(team=>team.map(kocPlayerName)),
+            label:courtName(m.court),teams:m.teams.map(team=>team.map(actual)),
             score:m.score.some(Number.isInteger)?[...m.score]:null
           },m,'koc-'+m.court+'-'+rd.number,rd===currentKocRound()));
-          if(rd.waiting.length)rows.push(rest(rd.waiting.map(kocPlayerName)));
+          if(rd.waiting.length)rows.push(rest(rd.waiting.map(actual)));
           rounds.push({n:rd.number,rows});
         }
       }else{
@@ -8564,20 +8675,21 @@
           for(const court of round.courts){
             const slot=scoreKey(pool.id,court.courtIndex,n), value=state.scores[slot];
             const score=pool.resultsEnabled && value && [value.t1,value.t2].some(Number.isInteger)?[value.t1,value.t2]:null;
-            const row={label:group+courtName(court.courtIndex),teams:[court.team1,court.team2],score};
+            const row={label:(round.final?editText('Finale · ','Final · '):group)+courtName(court.courtIndex),teams:[court.team1,court.team2],score};
             rows.push(pool.resultsEnabled && state.format!=='toss' ? scoredRow(row,court,slot,!(state.splitDone && pool.id==='main')) : row);
           }
           if(round.resting.length)rows.push(rest(round.resting,group));
         }
         if(rows.length)rounds.push({n,time:roundTimeText(n),rows});
       }
-      const groups=state.format==='americano' && !state.splitDone?[{id:null,resultsEnabled:true}]:state.pools.filter(p=>!state.splitDone || ['top','bottom'].includes(p.id));
+      if(state.format==='team')boards.push(Tournament.board(state));
+      const groups=state.format==='team'?[]:state.format==='americano' && !state.splitDone?[{id:null,resultsEnabled:true}]:state.pools.filter(p=>!state.splitDone || ['top','bottom'].includes(p.id));
       for(const pool of groups.filter(p=>p.resultsEnabled)){
         const totals=computeTotals(pool.id);
         boards.push({poolId:pool.id,title:(pool.id?poolDisplayLabel(pool)+' · ':'')+t('boardTitle'),unit:t(scoreMode()==='games'?'gameColumn':'thPts'),rows:rankPlayers(totals.totals,totals.h2h).map(p=>[p.rank,p.name,p.adjPoints])});
       }
     }
-    const titles={toss:'formatToss',splitToss:'formatSplitToss',americano:'formatAmericano',koc:'formatKoc'};
+    const titles={team:'formatTeam',toss:'formatToss',splitToss:'formatSplitToss',americano:'formatAmericano',koc:'formatKoc'};
     var names = new Set(rounds.flatMap(rd=>rd.rows.flatMap(row=>row.teams.flat())));
     var previous = state.viewerIds || {};
     state.viewerIds = Object.fromEntries(Array.from(names,name=>[name,Object.hasOwn(previous,name) ? previous[name] : crypto.randomUUID()]));
@@ -8592,11 +8704,34 @@
     }
     if(newTickets)scheduleAutosave();
     const snapshot={title:t(titles[state.format]),format:state.format,en,rounds,boards,playerIds:state.viewerIds};
+    snapshot.currentRound=koc?(currentKocRound()?.number||1):liveCurrentRound();
+    snapshot.finalsPending=state.format==='team' && state.team.finals!=='none' && !state.team.seeds;
+    snapshot.guided=!!(koc && state.koc.guided);
     snapshot.entryMode=koc?'koc':scoreMode();
     return snapshot;
   }
 
-  // The hosted and offline planners share the same 3.4 release.
+  // The hosted and offline planners share the same release.
+  document.getElementById('copyNowBtn').onclick=async()=>{
+    const snapshot=viewSnapshot(),rd=snapshot.rounds.find(r=>r.n===snapshot.currentRound);
+    const text=[snapshot.title+' · '+t('roundLabel')+' '+rd.n+' · '+(rd.time||''),
+      ...rd.rows.map(row=>row.label+' · '+row.teams.map(team=>team.join(row.rest?', ':' & ')).join(' vs ')),PadelSessions.viewLink?.()].filter(Boolean).join('\n');
+    try{await navigator.clipboard.writeText(text);
+      document.getElementById('rerollStatus').textContent=editText('Ronde gekopieerd.','Round copied.');
+    }catch{const d=PlannerUI.dialog('WhatsApp'),area=PlannerUI.el('textarea');area.value=text;area.rows=9;d.append(area);area.select()}
+  };
+  function teamCut(){return findCutRound(state.pools[0]);}
+  function teamRender(){
+    renderMeta();renderSchedule();renderLeaderboard();goToStep(3);writeAutosave();
+  }
+  function teamScreen(){
+    TeamUI.setup(state,document.getElementById('teamSetup'),goToStep,()=>{
+      roundTimer().play=state.tossPlan.roundMinutes;
+      roundTimer().enabled=!!state.team.timer;
+      prepareRoundClock(1,true);
+      teamRender();
+    },scheduleAutosave);
+  }
   PadelSessions.setup({
     hosted:hostedSessions, language:()=>state.lang, poll:()=>state.signupPoll, hasDraw:()=>state.format==='koc'?!!state.koc?.assignment:state.step===3 && !!state.pools.length,
     snapshot:()=>{if(editSession || ![3,4].includes(state.step))return null;const view=viewSnapshot();return view ? {state,view} : null;},
@@ -8645,14 +8780,17 @@
         players.forEach(e=>{if(!Number.isInteger(e.level))groups[groups[0].length<=groups[1].length?0:1].push(e.name);});
       }
       const koc=config.format==='koc';
-      if(names.length<4 || (koc && names.length>config.courts*4+2) ||
+      if((config.format==='team' && names.length%2) || names.length<4 || (koc && names.length>config.courts*4+2) ||
           (config.format==='splitToss' && !levelCountsValid(groups.map(a=>a.length)))){
         message.textContent=say('Controleer de bezetting in de aanmeldlijst. Minimaal vier spelers, bij Gesplitste Toss minimaal vier per actieve groep. KOC biedt vier plekken per baan plus een wachtduo.',
           'Check attendance in the signup list. At least four players, or four per active Split Toss group. KOC supports four per court plus one waiting pair.');return;
       }
-      document.querySelector('.format-btn[data-format="'+config.format+'"]').click();
+      selectFormat(config.format);
       state.signupPoll={id,signature};state.courts=config.courts;presetCountsAutomatic=false;syncCourtSelection();
-      if(koc){
+      if(config.format==='team'){
+        Object.assign(state.team,{players:names.map((name,i)=>({name,group:i%2})),start:config.start,end:config.end,courts:config.courts});
+        teamScreen();
+      }else if(koc){
         state.koc.courts=config.courts;state.koc.waitingEnabled=names.length>config.courts*4;
         ensureKocRoster();applyBulkKocNames(names);
       }else{
@@ -8660,7 +8798,11 @@
           state.levelNames=groups;state.levelCounts=groups.map(list=>list.length);
           levelCountInputs.forEach((field,i)=>field.value=state.levelCounts[i]);
         }else{state.names=names;state.playerCount=names.length;playerCountInput.value=names.length;}
-        tossSessionSettings().startTime=config.start;
+        const booking=tossSessionSettings();
+        booking.startTime=config.start;booking.endTime=config.end;
+        const available=Tournament.time(config.end)-Tournament.time(config.start);
+        state.rounds=Number(roundsInput.value)||7;
+        booking.roundMinutes=Math.max(1,Math.floor(available/state.rounds));
         renderCourtsPreview();continueTo2Btn.click();
       }
       message.textContent=say('Bevestigde deelnemers overgenomen.','Confirmed players imported.');

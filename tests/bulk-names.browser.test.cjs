@@ -34,7 +34,8 @@ test('paste one name per line in KOC, Toss, Americano, Split Toss and roster edi
     const page = await context.newPage();
     await page.goto(origin);
     if (lang === 'en') await page.locator('#langSwitch .lang-btn[data-lang="en"]').click();
-    await page.locator('.format-btn[data-format="' + format + '"]').click();
+    await page.locator('.format-btn[data-format="' +(format==='splitToss'?'toss':format) + '"]').click();
+    if(format==='splitToss')await page.locator('#severalGroups').click();
     return page;
   }
   async function useList(page, id, names){

@@ -199,3 +199,46 @@ test('explicit levels balance opening KOC teams and preserve court assignments',
     first.matches[0].teams.forEach(team=>assert.equal(levels[team[0]]+levels[team[1]],0));
   }
 });
+
+const tournament = require('../tournament.js');
+test('Fixed pairs have unique opponents, no double bookings and fair play counts',()=>{
+  for(let n=2;n<=48;n++)for(const courts of [2,3,4,7,12]){
+    const {complete,capacity,total}=tournament.plan(n*2,courts,{start:'21:00',end:'23:00',finals:'none'});
+    for(const count of new Set([1,Math.ceil(complete/3),Math.min(7,complete),complete])){
+      const games=tournament.fixtures(n,courts,count),pairs=new Set(),played=Array(n).fill(0);
+      assert.equal(games.length,count);
+      for(const round of games){
+        assert.ok(round.length<=capacity && round.length>0);
+        assert.equal(new Set(round.flat()).size,round.length*2);
+        for(const [a,b] of round){
+          played[a]++;played[b]++;
+          const key=[a,b].sort().join('/');
+          assert.ok(!pairs.has(key));pairs.add(key);
+        }
+      }
+      assert.equal(pairs.size,Math.min(capacity*count,total));
+      assert.ok(Math.max(...played)-Math.min(...played)<=1,[n,courts,count,played].join(' '));
+    }
+  }
+});
+test('Rating draw, manual pairs, locked teams, final seeds and results',()=>{
+ const players=Array.from('ABCDEFGH',(name,i)=>({name,rating:i+2,group:i%2}));
+ const pairs=tournament.draw(players,'rating');
+ assert.deepEqual(pairs,[['A','H'],['B','G'],['C','F'],['D','E']]);
+ assert.deepEqual(tournament.draw(players,'manual').flat(),players.map(p=>p.name));
+ assert.deepEqual(tournament.draw(players,'random',pairs,[2])[2],pairs[2]);
+ const s={team:{method:'rating',players,pairs,locked:[],finals:'all',scoring:'match'},courts:2,pools:[{rounds:[tournament.round(pairs,[[0,1],[2,3]],1)]}],scores:{}};
+ assert.ok(!tournament.addFinals(s));
+ s.scores={'main-1-1':{t1:3,t2:5},'main-2-1':{t1:6,t2:2}};
+ assert.deepEqual(tournament.ranking(s).rows.map(r=>r.id),[2,1,0,3]);
+ assert.ok(tournament.addFinals(s));
+ assert.ok(!tournament.addFinals(s));
+ assert.ok(tournament.valid(s));
+ const final=s.pools[0].rounds[1];
+ assert.deepEqual(final.courts.map(c=>c.ids),[[2,1],[0,3]]);
+ s.scores['main-1-2']={t1:5,t2:5};s.scores['main-2-2']={t1:1,t2:2};
+ assert.ok(!tournament.complete(s,final));
+ s.scores['main-1-2'].t2=6;
+ assert.deepEqual(tournament.ranking(s).rows.map(r=>r.id),[1,2,3,0]);
+ assert.equal(tournament.board(s).title,'Eindstand');
+});

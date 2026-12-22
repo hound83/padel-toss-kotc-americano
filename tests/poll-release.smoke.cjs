@@ -18,10 +18,10 @@ const {chromium}=require('playwright');
     let live=false;
     for(let i=0;i<36;i++){
       await page.goto(base);
-      if(await page.locator('#appVersion').innerText()==='v3.4.1' && await page.locator('#pollHome').isVisible()){live=true;break;}
+      if(await page.locator('#appVersion').innerText()==='v4.0.0' && await page.locator('#pollHome').isVisible()){live=true;break;}
       await new Promise(resolve=>setTimeout(resolve,5000));
     }
-    assert.ok(live,'the production planner serves 3.4');
+    assert.ok(live,'the production planner serves 4.0');
     const manage=page.locator('footer .organizer-button');
     const homeBox=await manage.boundingBox();
     assert.ok(homeBox && homeBox.height>=44);
@@ -48,7 +48,7 @@ const {chromium}=require('playwright');
     await page.locator('#language').tap();
     await page.getByRole('link',{name:'Mijn eerste poll aanmaken'}).tap();
     await page.getByLabel('Speelvorm',{exact:true}).waitFor();
-    for(const [format,file] of [['toss','toss'],['koc','koc'],['americano','americano'],['splitToss','split']]){
+    for(const [format,file] of [['toss','toss'],['koc','koc'],['americano','americano'],['team','team'],['splitToss','split']]){
       await page.getByLabel('Speelvorm',{exact:true}).selectOption(format);
       await page.waitForFunction(file=>{const img=document.querySelector('#art');return img.src.endsWith('/mode-'+file+'.svg') && img.complete && img.naturalWidth>0;},file);
     }
@@ -105,6 +105,6 @@ const {chromium}=require('playwright');
     assert.equal(await page.getByLabel('Speeldatum',{exact:true}).inputValue(),'');
     await page.getByLabel('Jouw naam',{exact:true}).waitFor();
     await page.getByRole('button',{name:'Inplannen en delen'}).waitFor();
-    console.log('Cloudflare production serves Toss 3.4, the four mode illustrations and the protected organizer dashboard.');
+    console.log('Cloudflare production serves Padel Planner 4.0, the mode illustrations and the protected organizer dashboard.');
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

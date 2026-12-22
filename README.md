@@ -2,11 +2,11 @@
   <img src="./icon.svg" alt="Padel Planner" width="88" />
 </p>
 
-<h1 align="center">🎾 Padel Planner 3.4</h1>
+<h1 align="center">🎾 Padel Planner 4.0</h1>
 
 <p align="center">
   <strong>Van spelerslijst naar speelindeling, zonder gedoe.</strong><br />
-  Een eenvoudige webapp voor padelavonden, met vier speelvormen in één overzicht.
+  Een eenvoudige webapp voor padelavonden, met vier starttegels.
 </p>
 
 <p align="center">
@@ -25,9 +25,28 @@
 | Speelvorm | Wat doet de app? |
 | :--- | :--- |
 | 🎾 **Toss** | Genereert een speelschema voor de hele groep. Geen uitslagen bijhouden nodig. |
-| ⚖️ **Gesplitste Toss** | Deelt spelers in binnen niveaugroepen (**Zilver**, **Goud** en **Platina**), met optionele scores en een klassement per groep. |
+| 🤝 **Teamtoernooi** | Vaste partners, teamstand en optionele finales. |
 | 🏆 **Americano / Toss met klassement** | Eén groep met een speelschema, scores en een klassement. |
 | 👑 **King of the Court (KOC)** | Kies **Startindeling** of **Rondeplanner** met uitslagen en doorschuiven per ronde. |
+
+Bij **Toss** en **Americano** kies je één groep of **Niveaugroepen**. Met groepen speel je zoals bij Gesplitste Toss in Zilver, Goud en eventueel Platina. Uitslagen staan bij Americano standaard aan. Per niveau kun je dat aanpassen.
+
+### Teamtoernooi
+
+1. Plak twee even lange lijsten onder **Uit twee groepen**. Elk koppel krijgt één speler uit A en één uit B. Andere opties zijn willekeurige koppels, handmatig naast elkaar ingevoerde namen en laagste rating met hoogste rating.
+2. Tik twee namen om ze te wisselen. In de A/B-loting kan dat binnen dezelfde groep. Zet goede koppels vast met het slotje. **Opnieuw loten** mengt de vrije spelers willekeurig en houdt bij A/B de groepen intact.
+3. Controleer banen, start en einde. De planner stelt een volledige competitie voor of een korter schema zonder herhaalde tegenstanders. Bij **Geavanceerd** kies je onder andere de telling, baannummers, rondeklok en finales. Rondetijd omvat ook het wisselen.
+4. Per overwinning krijg je 3 punten, bij gelijkspel 1. Je kunt ook de eigen scores optellen. Bij ongelijke aantallen wedstrijden gebruikt de planner gemiddelden. Daarna tellen saldo, onderling resultaat bij twee gelijke teams en teamnummer.
+5. Na de voorrondes kun je de finale of alle plaatsingswedstrijden genereren. De geplaatste teams staan dan vast. Bij een oneven aantal teams speelt het laatste team geen finale. Finales vereisen een winnaar. De cijfers in de stand blijven die uit de voorrondes.
+6. Een invaller neemt de plek en teamstand over vanaf een gekozen ronde. Eerdere partijen houden hun eigen namen. Bij begeleide KOC kun je een invaller voor de volgende ronde kiezen.
+
+### Avond beheren
+
+Controleer in een poll de opkomst en eerstvolgende reserve. Bij vier banen heeft de KOC-rondeplanner 16 of 18 aanwezigen nodig. Gebruik in de planner **Namen → Spelers wijzigen** bij een late aankomst of vertrek. Een score op één baan beschermt de hele ronde. Geef bij Toss zelf aan hoeveel rondes gespeeld zijn. Het schema groeit niet mee met late aanmeldingen.
+
+Een gedeeld schema krijgt een QR-code op de kijklink, in de presentatie en op A4 en PDF. Groepsinvoer heeft een aparte QR-code. Beheerlinks en persoonlijke invoerlinks krijgen geen QR-code. Deelnemers die hun naam kiezen zien onder **Mijn baan** waar ze nu en straks spelen. Onder **Meer opties** kun je de huidige ronde voor WhatsApp kopiëren.
+
+De interface gebruikt lokaal meegeleverde bibliotheken en Inter. Bouwinstructies staan in `scripts/ui-libs.mjs`, de licenties in `vendor/LICENSES.txt`.
 
 ## Zo werkt het
 

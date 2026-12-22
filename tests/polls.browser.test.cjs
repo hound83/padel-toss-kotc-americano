@@ -234,7 +234,7 @@ test('signup poll through the real planner, mobile visitor, password and live fo
   await visitor.reload();await visitor.getByRole('button',{name:'Herhaal volgende week'}).click();
   await visitor.getByRole('button',{name:'Ga indelen'}).waitFor();assert.notEqual(new URL(visitor.url()).pathname.split('/').pop(),id);
   assert.equal(await visitor.locator('#groups li').count(),0);
-  for(const [format,asset] of [['toss','toss'],['americano','americano'],['splitToss','split']]){
+  for(const [format,asset] of [['toss','toss'],['americano','americano'],['splitToss','split'],['team','team']]){
     const settings={title:'Test '+format,format,capacity:8,courts:2,date:new Date().toISOString().slice(0,10),start:'11:00',end:'13:00'};
     const created=await host.request.post(url+'/api/polls',{data:{settings,password:legacyPassword}});assert.equal(created.status(),201);
     const poll=await created.json(),api=url+'/api/polls/'+poll.id;
@@ -254,9 +254,18 @@ test('signup poll through the real planner, mobile visitor, password and live fo
       await dlg.getByRole('button',{name:'Opslaan'}).click();
       await host.getByText('Toegevoegd aan Mijn polls.').waitFor();
     }
-    await host.getByRole('button',{name:'Ga indelen'}).click();await host.locator('#generateBtn:visible').waitFor();
-    assert.equal(await host.locator('#panel2 .name-field input:visible').count(),8);
-    await host.locator('#generateBtn').click();await host.locator('#presentBtn').click();
+    await host.getByRole('button',{name:'Ga indelen'}).click();
+    if(format==='team'){
+      await host.locator('#teamSetup .v-primary').waitFor();
+      assert.equal(await host.locator('#teamSetup .v-person').count(),8);
+      await host.locator('#teamSetup .v-primary').click();
+      await host.locator('#teamSetup .v-primary').click();
+    }else{
+      await host.locator('#generateBtn:visible').waitFor();
+      assert.equal(await host.locator('#panel2 .name-field input:visible').count(),8);
+      await host.locator('#generateBtn').click();
+    }
+    await host.locator('#presentBtn').click();
     assert.match(await host.locator('#liveArt').getAttribute('src'),new RegExp('mode-'+asset+'\\.svg'));await host.locator('#presentExit').click();
     await host.getByRole('button',{name:'Publiceer op de aanmeldlink'}).click();await host.getByText('Het speelschema staat op de groepslink.').waitFor();
     await player.goto(url+'/aanmelden/'+poll.id);await player.getByRole('link',{name:'Bekijk de baanindeling'}).click();

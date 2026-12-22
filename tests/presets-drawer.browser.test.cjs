@@ -33,7 +33,8 @@ test('court defaults and name-list drawer retain the ordinary player layout', as
     assert.equal(await page.locator('#appTitle').innerText(),'PADEL PLANNER');
     assert.equal(await page.locator('#langSwitch').isVisible(),true);
     assert.equal(await page.locator('#homeLangSwitch').count(),0);
-    await page.locator('.format-btn[data-format="' + format + '"]').click();
+    await page.locator('.format-btn[data-format="' +(format==='splitToss'?'toss':format) + '"]').click();
+    if(format==='splitToss')await page.locator('#severalGroups').click();
     if(format!=='koc')assert.deepEqual(await page.locator('#courtsSelect .court-btn .cb-num').allTextContents(),['2','3','4']);
     return page;
   }

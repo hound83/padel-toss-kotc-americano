@@ -32,7 +32,8 @@ test('v2.2: clean navigation and live KOC, Toss, Americano and split Toss', asyn
     const page=await ctx.newPage();
     await page.goto(rehearsal ? url+'/?rehearsal=1' : url);
     assert.equal(await page.locator('#panel0').isVisible(),true);
-    await page.locator('.format-btn[data-format="'+format+'"]').click();
+    await page.locator('.format-btn[data-format="'+(format==='splitToss'?'toss':format)+'"]').click();
+    if(format==='splitToss')await page.locator('#severalGroups').click();
     assert.equal(await page.locator('#panel0').isVisible(),false,
       'four large format cards never remain visible after selection');
     assert.equal(await page.locator('#mastheadBack').isVisible(),true);

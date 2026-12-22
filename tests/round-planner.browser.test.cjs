@@ -25,7 +25,8 @@ test('round planner, clock, rules and scoring options work in the browser',async
     t.after(()=>context.close());
     const page=await context.newPage();
     await page.goto(origin);
-    await page.locator('.format-btn[data-format="'+mode+'"]').click();
+    await page.locator('.format-btn[data-format="'+(mode==='splitToss'?'toss':mode)+'"]').click();
+    if(mode==='splitToss')await page.locator('#severalGroups').click();
     return page;
   }
   for(const guided of [false,true]){
@@ -355,6 +356,7 @@ test('round planner, clock, rules and scoring options work in the browser',async
   assert.equal(await gold.nth(0).locator('input').inputValue(),'Mila');
   assert.equal(await gold.nth(0).locator('.duo-link').getAttribute('aria-pressed'),'true');
   await gold.nth(0).locator('.duo-link').click();
+  await split.locator('#rosterCardHelp button').click();
   await gold.nth(1).locator('.duo-link').click();
   for(const [index,name] of [[0,'Timo'],[1,'Sara'],[2,'Lars'],[3,'Noor']]){
     await silver.nth(index).locator('input').fill(name);

@@ -25,7 +25,8 @@ test('PDF and print have distinct actions, and a direct redraw preserves entered
     t.after(()=>context.close());
     const page=await context.newPage();
     await page.goto(origin);
-    await page.locator('.format-btn[data-format="'+mode+'"]').click();
+    await page.locator('.format-btn[data-format="'+(mode==='splitToss'?'toss':mode)+'"]').click();
+    if(mode==='splitToss')await page.locator('#severalGroups').click();
     return page;
   }
 

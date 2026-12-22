@@ -62,6 +62,8 @@
       }
     }
     let finalState=null;
+    // Only the read-only capability is used for printouts and presentations.
+    window.PadelSessions.viewLink=()=>guestUrl(meta?.links.find(l=>l.role==='view')?.code);
     function setMeta(value){meta={revision:value.revision,expires:value.expires,mode:value.mode,closed:value.closed,links:value.links,playDate:value.playDate};}
     function restore(remote){
       applying=true;
@@ -108,6 +110,12 @@
       }
       const code=meta?.links.find(l=>l.role===meta.mode && (personal?l.player===$('entryPlayer').value:l.role==='group'))?.code;
       $('entryUrl').hidden=$('entryCopy').hidden=!code || closed || !!modePending;$('entryUrl').value=modePending?'':guestUrl(code);
+      for(const [id,title,visible] of [['share',say('Bekijk het speelschema','View the schedule'),fields],['entry',say('Groepsinvoer','Group score entry'),fields && meta.mode==='group' && !closed && !modePending]]){
+        $(id+'Qr')?.remove();
+        if(visible && $(id+'Url').value){
+          const qr=PlannerUI.qrButton(title,$(id+'Url').value);qr.id=id+'Qr';$(id+'Copy').after(qr);
+        }
+      }
       $('entryPlayer').disabled=busy || closed;
       $('ownerGroup').hidden=!fields;$('ownerCaption').textContent=say('Beheer op een ander apparaat','Manage on another device');
       $('ownerHint').textContent=say('Stuur deze privélink naar jezelf. Hiermee opent de volledige planner.','Send this private link to yourself. It opens the full planner.');

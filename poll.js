@@ -152,7 +152,7 @@
   function create(){
     const fmt=P.modes[new URLSearchParams(location.search).get('format')]?new URLSearchParams(location.search).get('format'):'toss';
     const today=new Date();const date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
-    const initial={format:fmt,title:modeName(fmt),courts:fmt==='koc'?4:3,capacity:fmt==='koc'?16:fmt==='americano'?12:24,date,start:'21:00',end:'23:00'};
+    const initial={format:fmt,title:modeName(fmt),courts:fmt==='koc'?4:3,capacity:fmt==='koc'?16:['americano','team'].includes(fmt)?12:24,date,start:'21:00',end:'23:00'};
     header(initial);const section=card(say('Avond instellen','Event settings')),form=el('form');section.append(form);
     const read=configFields(form,initial,header);
     const central=new URLSearchParams(location.search).get('beheer')==='1';
@@ -492,6 +492,33 @@
     try{await navigator.clipboard.writeText(url);$('message').textContent=say('Groepslink gekopieerd.','Group link copied.');}
     catch{const box=$('publicUrl');box.hidden=false;box.select();}
   }
+  function attendance(data,section){
+    const players=data.entries.filter(e=>e.place==='in');
+    const next=data.entries.find(e=>e.place==='wait')||data.entries.find(e=>e.place==='reserve');
+    const {format,courts}=data.settings,n=players.length,slots=4*courts;
+    const box=el('details',undefined,'attendance'),issues=[];
+    const summary=el('summary',n+say(' aanwezig',' attending')+(next?say(' · eerstvolgende ',' · next ')+next.name:''));
+    box.append(summary);
+    if(n<4)issues.push(say('Minimaal vier spelers nodig.','At least four players needed.'));
+    if(format==='team' && n%2)issues.push(say('Eén speler over. Maak het aantal even.','Unpaired player. Choose an even number.'));
+    if(format==='koc' && n!==slots && n!==slots+2)issues.push(say('Begeleide KOC vraagt ','Guided KOC needs ')+slots+say(' of ',' or ')+(slots+2)+say(' spelers. Controleer het aantal banen of kies alleen de startindeling.',' players. Check courts or use a starting draw only.'));
+    if(format==='splitToss'){
+      const sizes=[0,1,2].map(i=>players.filter(e=>e.level===i).length);
+      players.filter(e=>!Number.isInteger(e.level)).forEach(()=>sizes[sizes[0]<=sizes[1]?0:1]++);
+      if(sizes.filter(Boolean).length<2 || sizes.some(n=>n>0 && n<4))issues.push(say('Minimaal vier spelers per actieve groep.','At least four players per active group.'));
+    }
+    const note=el('p',issues.join(' ')||say('Controleer alleen de uitzonderingen.','Check exceptions only.'),issues.length?'v-warning':'hint');
+    section.append(note,box);
+    for(const entry of players){
+      const row=el('div',undefined,'attendance-row');
+      row.append(el('span',entry.name),button(say('Afwezig','Absent'),async()=>{
+        if(!confirm(entry.name+say(' afmelden?',' absent?')+(next?' '+next.name+say(' is als eerste aan de beurt.',' is first in line.') : '')))return;
+        try{await perform({action:'withdraw',id:entry.id,revision:data.revision})}catch(err){$('message').textContent=friendly(err)}
+      }));
+      box.append(row);
+    }
+    return format==='team' && (n<4 || n%2);
+  }
   function managePage(data){
     current=data;resetEditor();header(data.settings,data.phase);
     const section=card(data.phase==='open'?say('Aanmelding open','Signups open'):data.phase==='planning'?say('Bezig met indelen','Preparing the schedule'):say('Schema gepubliceerd','Schedule published'));
@@ -499,7 +526,9 @@
     const safe=fn=>async()=>{try{await fn();}catch(error){$('message').textContent=friendly(error);}};
     const plannerUrl=data.plannerId?'/beheer/sessie/'+data.plannerId:data.plannerKey?'/b/'+data.plannerKey:'/?poll='+id;
     if(data.phase==='open'){
+      const blocked=attendance(data,section);
       controls.append(button(say('Ga indelen','Start scheduling'),safe(async()=>{
+        if(blocked){section.querySelector('.attendance').open=true;return}
         if(!confirm(say('Aanmelding sluiten en de namenlijst verbergen voor bezoekers?','Close signups and hide the list from visitors?')))return;
         await perform({action:'plan'});location.assign('/?poll='+id);
       }),true));
@@ -512,6 +541,7 @@
       try{await navigator.share({title:data.settings.title,text:data.settings.title+' · '+dateText(data.settings),url:location.origin+'/aanmelden/'+id});}
       catch(error){if(error.name!=='AbortError')await copyPublic();}
     })));
+    controls.append(PlannerUI.qrButton(say('Aanmelden','Sign up'),location.origin+'/aanmelden/'+id));
     controls.append(button(say('Groepslink kopiëren','Copy group link'),copyPublic),link(say('Bekijk als bezoeker','Public view'),'/aanmelden/'+id));
     if(data.phase==='published' && data.viewCode)controls.append(link(say('Open liveweergave','Open live view'),'/s/'+data.viewCode));
     const url=input('text',location.origin+'/aanmelden/'+id);url.id='publicUrl';url.readOnly=true;url.hidden=true;section.append(url);
