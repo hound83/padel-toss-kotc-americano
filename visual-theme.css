@@ -267,3 +267,14 @@ body:has(#panel2.visible) #stepsNav{margin:10px 0}
 #panel2 .panel-title{text-transform:none;font-size:20px;margin:0 0 5px}
 #panel2 .stepper{flex-shrink:0}
 }
+
+/* Keep both presentation actions reachable when the system font is wider. */
+@media(max-width:480px){
+  body.presentation-mode .live-organizer-link{min-width:0;width:84px;left:max(10px,env(safe-area-inset-left));padding:8px;bottom:max(12px,env(safe-area-inset-bottom))}
+  body.presentation-mode .present-exit{min-height:44px;max-width:calc(100vw - 114px - env(safe-area-inset-left) - env(safe-area-inset-right));right:max(10px,env(safe-area-inset-right));padding:8px 10px;bottom:max(12px,env(safe-area-inset-bottom));font-size:14px;line-height:1.15}
+}
+@media(min-width:681px){
+  .mode-home .mode-copy{grid-template-columns:minmax(0,1fr);justify-items:stretch}
+  .mode-home .format-btn .fb-desc{display:block;width:100%;min-width:0}
+}
+body button.v-partner[aria-pressed=true]:is(:hover,:enabled){background:var(--v-ink);color:white}
