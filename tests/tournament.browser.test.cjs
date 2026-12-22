@@ -298,6 +298,13 @@ test('Shared clock controls, compact preferences and rules reflect the selected 
     await toggle.press('Space');
     await card.locator('.clock-fields').waitFor({state:'hidden'});
     assert.ok(await card.locator('.clock-fields').isHidden());
+    if (mode === 'team') {
+      await p.locator('#teamSetup .v-primary').tap();
+      await p.locator('#panel3.visible').waitFor();
+      assert.equal(await p.locator('#roundsCol .round-block').count(), 1);
+      const schedule = await p.locator('#roundsCol').innerText();
+      for (let i=1; i<=4; i++) assert.ok(schedule.includes('Speler '+i));
+    }
     if (mode === 'toss' || mode === 'americano') {
       if (mode === 'toss') {
         assert.match(await rules.innerText(),/Standaard Toss/);

@@ -111,8 +111,11 @@ window.TeamUI = (() => {
             t('Iedereen heeft elkaar dan al ontmoet. Maximaal ', 'Everyone has played each other. Maximum ') +
             plan.complete +
             '.';
-        else if (plan.rounds * plan.capacity * 2 < n)
-          error = t('Te weinig rondes om elk team te laten spelen.', 'Not enough rounds for every team to play.');
+        else if (plan.rounds * plan.capacity * 2 < team.pairs.length) {
+          const minimum = Math.ceil(team.pairs.length / (plan.capacity * 2));
+          error = t('Kies minstens ', 'Choose at least ') + minimum +
+            t(' rondes om elk team te laten spelen.', ' rounds so every team can play.');
+        }
         const end = Tournament.time(team.start) + (plan.rounds + plan.finals) * plan.minutes;
         const clock = String(Math.floor(end / 60)).padStart(2, '0') + ':' + String(end % 60).padStart(2, '0');
         if (!error)
