@@ -309,7 +309,7 @@ test('round planner, clock, rules and scoring options work in the browser',async
   assert.equal(await americano.locator('#playRules summary').textContent(),'Spelregels voor Americano');
   await americano.locator('#roundSettingsScore').selectOption('games');
   await americano.locator('#continueTo2').click();
-  const middleLink=americano.locator('#namesGrid .duo-link').nth(6);
+  const middleLink=americano.locator('#namesGrid .name-field').nth(6).locator('.duo-link');
   await middleLink.tap();
   assert.equal(await middleLink.getAttribute('aria-pressed'),'true');
   await middleLink.tap();
@@ -356,8 +356,9 @@ test('round planner, clock, rules and scoring options work in the browser',async
   assert.equal(await gold.nth(0).locator('input').inputValue(),'Mila');
   assert.equal(await gold.nth(0).locator('.duo-link').getAttribute('aria-pressed'),'true');
   await gold.nth(0).locator('.duo-link').click();
-  await split.locator('#rosterCardHelp button').click();
-  await gold.nth(1).locator('.duo-link').click();
+  assert.equal(await split.locator('#rosterCardHelp button').count(),0);
+  assert.equal(await gold.nth(1).locator('.duo-link').count(),0);
+  await gold.nth(2).locator('.duo-link').click();
   for(const [index,name] of [[0,'Timo'],[1,'Sara'],[2,'Lars'],[3,'Noor']]){
     await silver.nth(index).locator('input').fill(name);
   }

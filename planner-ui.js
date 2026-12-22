@@ -185,5 +185,19 @@ window.PlannerUI = (() => {
       message.append(link);
     }
   }
-  return { el, button, choice, dialog, qrButton, qr, svg, nameKey, nextName, selectDefault, markNames, showDuplicates };
+  function markCourts(container, messageId) {
+    const fields = [...container.querySelectorAll('input')];
+    const labels = fields.map((field) => field.value.trim().toLowerCase());
+    let hasError = false;
+    fields.forEach((field, i) => {
+      const label = labels[i];
+      const invalid = !label || label.length > 40 || labels.indexOf(label) !== labels.lastIndexOf(label);
+      field.setAttribute('aria-invalid', String(invalid));
+      if (invalid) field.setAttribute('aria-describedby', messageId);
+      else field.removeAttribute('aria-describedby');
+      if (invalid) hasError = true;
+    });
+    return hasError;
+  }
+  return { el, button, choice, dialog, markCourts, qrButton, qr, svg, nameKey, nextName, selectDefault, markNames, showDuplicates };
 })();
