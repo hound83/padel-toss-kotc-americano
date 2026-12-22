@@ -105,7 +105,7 @@ body{background:var(--v-bg);color:var(--v-ink)}
 body button{touch-action:manipulation;cursor:pointer}
 body button:disabled{cursor:default}
 body :is(select,.v-field input,.v-field textarea){box-sizing:border-box;min-width:0;max-width:100%;border:1px solid var(--v-edge);border-radius:10px;padding:9px 10px;color:var(--v-ink);background:white;min-height:42px}
-body select{appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23123452' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-position:right 10px center;background-size:16px;background-repeat:no-repeat}
+body select:not([multiple]){appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23123452' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-position:right 10px center;background-size:16px;background-repeat:no-repeat}
 body :is(button,input,select,summary):focus-visible{outline:2px solid #1977b5;outline-offset:1px}
 body :is(.panel,.match-card,.board-panel,.round-rules,.action-menu[open],.poll-card,.live-board){border-color:var(--v-edge);border-radius:14px;box-shadow:0 2px 6px #19395706}
 body .btn.btn-primary,.v-primary{color:var(--v-ink);background:var(--v-lime);border-color:transparent;font-weight:720}
@@ -199,7 +199,8 @@ body.team-setup .wrap{padding:0 14px 20px}
 .team-setup .masthead{padding:8px 14px;margin:0 -14px 8px;min-height:54px;background:var(--v-ink);gap:10px;flex-wrap:nowrap}
 .team-setup .masthead .brand{flex:1 1 auto!important;min-width:0}
 .team-setup .masthead #appTitle{color:white;font-size:16px;text-transform:none;letter-spacing:0}
-.team-setup :is(#formatMark,#brandEyebrow,#playRules,#mastheadBack){display:none}
+.team-setup :is(#formatMark,#brandEyebrow,#mastheadBack){display:none}
+.team-setup #playRules{max-width:680px;margin:0 auto 10px;padding:8px 12px}
 .team-setup .lang-switch{background:white}
 body .mode-home .format-btn{min-height:150px}
 body .mode-home .format-btn .fb-name{font-size:20px}
@@ -278,3 +279,14 @@ body:has(#panel2.visible) #stepsNav{margin:10px 0}
   .mode-home .format-btn .fb-desc{display:block;width:100%;min-width:0}
 }
 body button.v-partner[aria-pressed=true]:is(:hover,:enabled){background:var(--v-ink);color:white}
+
+.v-person:has(.dup-name-input){background:#fff1ed;box-shadow:inset 3px 0 #b33a25}
+.v-person input.dup-name-input{padding-left:7px;color:#8e2918}
+.v-info.v-warning{max-height:min(24vh,140px);overflow:auto;overflow-wrap:anywhere}
+body button.duplicate-link{display:inline-block;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:5px 6px;min-height:34px;max-width:100%;overflow-wrap:anywhere;cursor:pointer}
+
+.toss-plan-fields input[aria-invalid=true],.edit-row input.dup-name-input{border-color:var(--coral);background-color:#fdf1f0}
+body .toss-start-grid select{padding:5px 26px 5px 8px;min-height:38px}
+@media(max-width:560px){
+  body .toss-start-grid select{padding-inline:4px 16px;background-position:right 3px center;background-size:13px}
+}

@@ -120,5 +120,70 @@ window.PlannerUI = (() => {
     b.setAttribute('aria-label', title + ' · QR');
     return b;
   }
-  return { el, button, choice, dialog, qrButton, qr, svg };
+  function nameKey(value) {
+    return value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+  function nextName(names, label) {
+    const used = new Set(names.map(nameKey));
+    let i = names.length + 1;
+    while (used.has(nameKey(label(i)))) i++;
+    return label(i);
+  }
+  function selectDefault(input, onEdit) {
+    let restore;
+    const select = () => input.setSelectionRange(0, input.value.length);
+    function afterTap() {
+      select();
+      // WebKit can place the caret again after dispatching a touch click.
+      clearTimeout(restore);
+      restore = setTimeout(() => {
+        if (document.activeElement === input) select();
+      }, 0);
+    }
+    input.addEventListener('focus', select);
+    input.addEventListener('click', afterTap);
+    input.addEventListener('beforeinput', select);
+    input.addEventListener('input', () => {
+      clearTimeout(restore);
+      input.removeEventListener('focus', select);
+      input.removeEventListener('click', afterTap);
+      input.removeEventListener('beforeinput', select);
+      onEdit?.();
+    }, { once: true });
+  }
+  function markNames(inputs, message, value = (input) => input.value) {
+    const groups = new Map();
+    for (const input of inputs) {
+      const key = nameKey(value(input));
+      if (!key) continue;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(input);
+    }
+    const duplicates = [...groups.values()].filter((matches) => matches.length > 1);
+    const invalid = new Set(duplicates.flat());
+    for (const input of inputs) {
+      input.classList.toggle('dup-name-input', invalid.has(input));
+      if (invalid.has(input)) {
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', message.id);
+      } else {
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+      }
+    }
+    return duplicates;
+  }
+  function showDuplicates(message, title, groups, position) {
+    message.replaceChildren(title + ' ');
+    for (const group of groups) {
+      const link = el('button', 'duplicate-link', (group[0].value.trim() || group[0].placeholder) + ' · ' + group.map(position).join(', '));
+      link.type = 'button';
+      link.onclick = () => {
+        group[0].focus({ preventScroll: true });
+        group[0].scrollIntoView({ block: 'center' });
+      };
+      message.append(link);
+    }
+  }
+  return { el, button, choice, dialog, qrButton, qr, svg, nameKey, nextName, selectDefault, markNames, showDuplicates };
 })();

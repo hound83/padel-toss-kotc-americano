@@ -274,14 +274,14 @@ test('KOC validation disables sharing and generating until a duplicate is fixed'
 
   const people = ['Anna', 'ANNA', 'Kees', 'Piet'];
   const controls = {};
-  for (const id of ['kocCount', 'kocRoll', 'kocCopy', 'kocSave', 'kocPresent', 'kocDupError', 'kocWaitingError']) {
+  for (const id of ['kocCount', 'kocRoll', 'kocCopy', 'kocSave', 'kocPresent', 'kocDupError', 'kocWaitingError', 'kocCourtError']) {
     controls[id] = {disabled: false, hidden: true, textContent: ''};
   }
-  const rows = people.map(() => {
+  const rows = people.map((name) => {
     const flags = new Set();
     const attributes = {};
     return {
-      flags, attributes,
+      flags, attributes, value: name,
       classList: {toggle: (name, set) => set ? flags.add(name) : flags.delete(name)},
       querySelector: () => ({
         setAttribute: (name, value) => { attributes[name] = value; },
@@ -293,10 +293,16 @@ test('KOC validation disables sharing and generating until a duplicate is fixed'
     getElementById: id => controls[id],
     querySelectorAll: () => rows
   };
-  const check = new Function('ensureKocRoster', 'kocAttendees', 'kocDuplicateIndices',
+  const links = [];
+  controls.kocDupError.replaceChildren = () => { links.length = 0; };
+  controls.kocDupError.append = link => links.push(link);
+  doc.createElement = () => ({});
+  const uiSource = fs.readFileSync(path.join(__dirname, '..', 'planner-ui.js'), 'utf8');
+  const ui = new Function('document','window','PadelUI',uiSource + '\nreturn window.PlannerUI;')(doc,{},{});
+  const check = new Function('PlannerUI', 'kocPlayerName', 'ensureKocRoster', 'kocAttendees', 'kocDuplicateIndices',
     'document', 't', 'tf', capacityHelpers + '\n' + html.slice(validationStart, validationEnd) +
     '\nreturn renderKocCount;')(
-      () => ({courts: 2, assignment: {0:1, 1:1, 2:2, 3:2}}),
+      ui, i => people[i], () => ({courts: 2, assignment: {0:1, 1:1, 2:2, 3:2}}),
       () => [0,1,2,3],
       duplicateFactory(() => [0,1,2,3], i => people[i]),
       doc, key => key, (_, vars) => vars.active + '/' + vars.total
@@ -308,6 +314,7 @@ test('KOC validation disables sharing and generating until a duplicate is fixed'
   assert.equal(controls.kocSave.disabled, true);
   assert.equal(controls.kocPresent.disabled, true);
   assert.equal(controls.kocDupError.hidden, false);
+  assert.deepEqual(links.map(link => link.textContent), ['Anna · 1, 2']);
   assert.equal(rows[0].attributes['aria-invalid'], 'true');
   assert.equal(rows[1].attributes['aria-invalid'], 'true');
 
@@ -318,6 +325,7 @@ test('KOC validation disables sharing and generating until a duplicate is fixed'
   assert.equal(controls.kocSave.disabled, false);
   assert.equal(controls.kocPresent.disabled, false);
   assert.equal(controls.kocDupError.hidden, true);
+  assert.equal(links.length, 0);
   assert.equal(rows[0].attributes['aria-invalid'], undefined);
   assert.equal(rows[1].attributes['aria-invalid'], undefined);
 });

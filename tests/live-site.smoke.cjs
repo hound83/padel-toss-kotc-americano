@@ -59,7 +59,20 @@ const assert=require('node:assert/strict');
       await page.waitForFunction(()=>{const img=document.querySelector('#formatMark img');return img&&img.complete&&img.naturalWidth>0;});
       assert.equal(await page.locator('#brandEyebrow').isVisible(),mode!=='team');
       if(mode==='koc')assert.equal(await page.locator('.brand-copy #metaStrip').textContent(),'16 spelers · 4 banen');
-      else if(mode==='team'){await page.locator('.v-back').click();continue;}
+      else if(mode==='team'){
+        const players=page.locator('.v-person input:first-child');
+        assert.deepEqual(await players.evaluateAll(xs=>xs.map(x=>x.value)),['Speler 1','Speler 2','Speler 3','Speler 4']);
+        await players.first().click();
+        await page.keyboard.type('Alex');
+        assert.equal(await players.first().inputValue(),'Alex');
+        await players.nth(2).fill('alex');
+        assert.match(await page.locator('#teamMessage').innerText(),/A1, B1/);
+        assert.equal(await page.locator('.v-person [aria-invalid=true]').count(),2);
+        await players.nth(2).fill('Bo');
+        assert.ok(await page.locator('#teamSetup .v-primary').isEnabled());
+        await page.locator('.v-back').click();
+        continue;
+      }
       else assert.equal(await page.getByRole('button',{name:'Namen',exact:true}).isEnabled(),true);
       await page.locator('#mastheadBack').click();
     }
@@ -75,6 +88,8 @@ const assert=require('node:assert/strict');
     tossPage.on('pageerror',error=>errors.push(error.message));
     await tossPage.goto(url,{waitUntil:'networkidle'});
     await tossPage.locator('.format-btn[data-format="toss"]').click();
+    assert.match(await tossPage.locator('#playRules').textContent(),/Competitieve Toss/);
+    assert.ok(await tossPage.getByRole('switch',{name:'Rondeklok'}).isVisible());
     await tossPage.locator('#continueTo2').click();
     const link=tossPage.locator('#namesGrid .duo-link').first();
     await link.tap();assert.equal(await link.getAttribute('aria-pressed'),'true');
@@ -82,6 +97,10 @@ const assert=require('node:assert/strict');
     const firstOptions=tossPage.locator('#tossStartOptions');
     assert.equal(await firstOptions.getAttribute('open'),null);
     await firstOptions.locator('summary').tap();
+    assert.ok((await firstOptions.boundingBox()).height < 700);
+    await tossPage.locator('#prefSearch').fill('Speler 16');
+    assert.equal(await firstOptions.locator('.toss-start-player:visible').count(),1);
+    await tossPage.locator('#prefSearch').fill('');
     await tossPage.locator('#tossStartTime').fill('11:00');
     await tossPage.locator('#tossCourtNumber0').fill('2');
     await tossPage.locator('#tossCourtNumber1').fill('3');

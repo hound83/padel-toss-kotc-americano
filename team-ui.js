@@ -25,7 +25,7 @@ window.TeamUI = (() => {
     wrapper.append(input);
     return wrapper;
   }
-  function setup(state, root, go, start, save) {
+  function setup(state, root, go, start, save, clock, rules) {
     root.cleanup?.();
     root.cleanup = null;
     const t = say(state),
@@ -49,6 +49,7 @@ window.TeamUI = (() => {
     back.setAttribute('aria-label', t('Terug', 'Back'));
     top.append(back, title, count);
     const info = el('div', 'v-info');
+    info.id = 'teamMessage';
     info.setAttribute('role', 'status');
     const next = button('', proceed, null, 'v-primary');
     const footer = el('div', 'v-footer');
@@ -61,9 +62,18 @@ window.TeamUI = (() => {
       count.textContent = first ? n + t(' spelers', ' players') : team.pairs.length + ' teams';
       const a = players.filter((p) => p.group === 0).length;
       root.querySelectorAll('.v-group-count').forEach((el, i) => (el.textContent = group ? (i ? n - a : a) : n));
+      const fields = [];
+      root.querySelectorAll('.v-list').forEach((list, i) => {
+        list.querySelectorAll('.v-person input:first-child').forEach((input, j) => {
+          input.dataset.position = (group ? (i ? 'B' : 'A') : '') + (j + 1);
+          input.setAttribute('aria-label', list.querySelector('h3').firstChild.textContent + ' ' + (j + 1));
+          fields.push(input);
+        });
+      });
+      const duplicates = PlannerUI.markNames(fields, info);
       let error = '';
       if (n > 96) error = t('Maximaal 96 spelers.', 'Up to 96 players.');
-      else if (new Set(players.map((p) => p.name.trim().toLowerCase())).size !== n)
+      else if (duplicates.length)
         error = t('Maak dubbele namen uniek.', 'Make duplicate names unique.');
       else if (n < 4) error = t('Voeg minimaal vier spelers toe.', 'Add at least four players.');
       else if (group && a !== n - a)
@@ -78,6 +88,8 @@ window.TeamUI = (() => {
         error = t('Vul de ratings in (0–10).', 'Enter ratings (0–10).');
       else if (!first) {
         plan = Tournament.plan(n, team.courts, team);
+        const duration = main.querySelector('.team-clock-duration');
+        if (duration) duration.textContent = t('Volgt rondeduur', 'Round length') + ' · ' + (plan.minutes > 0 ? plan.minutes : '–') + ' min';
         const labels = Array.from({ length: Math.min(12, Math.max(0, team.courts)) }, (_, i) =>
           (team.labels?.[i] || String(i + 1)).toLowerCase(),
         );
@@ -99,8 +111,11 @@ window.TeamUI = (() => {
             t('Iedereen heeft elkaar dan al ontmoet. Maximaal ', 'Everyone has played each other. Maximum ') +
             plan.complete +
             '.';
-        else if (plan.rounds * plan.capacity * 2 < n)
-          error = t('Te weinig rondes om elk team te laten spelen.', 'Not enough rounds for every team to play.');
+        else if (plan.rounds * plan.capacity * 2 < team.pairs.length) {
+          const minimum = Math.ceil(team.pairs.length / (plan.capacity * 2));
+          error = t('Kies minstens ', 'Choose at least ') + minimum +
+            t(' rondes om elk team te laten spelen.', ' rounds so every team can play.');
+        }
         const end = Tournament.time(team.start) + (plan.rounds + plan.finals) * plan.minutes;
         const clock = String(Math.floor(end / 60)).padStart(2, '0') + ':' + String(end % 60).padStart(2, '0');
         if (!error)
@@ -117,7 +132,9 @@ window.TeamUI = (() => {
             t(' · klaar om ', ' · ends ') +
             clock;
       }
-      if (first || error) info.textContent = error;
+      if (duplicates.length && n <= 96)
+        PlannerUI.showDuplicates(info, error, duplicates, (field) => field.dataset.position);
+      else if (first || error) info.textContent = error;
       info.hidden = !info.textContent;
       info.classList.toggle('v-warning', !!error);
       next.disabled = !!error;
@@ -210,14 +227,16 @@ window.TeamUI = (() => {
                 .filter(Boolean)
                 .map((name) => ({ name, group: i })),
             );
-            if (players.some((p) => p.name.length > 80) || people().length + players.length > 96) {
+            if (!players.length) return;
+            const keep = people().filter((p) => !p.automatic || (group && !inputs[p.group].value.trim()));
+            if (players.some((p) => p.name.length > 80) || keep.length + players.length > 96) {
               err.textContent = t(
                 'Maximaal 96 spelers en 80 tekens per naam.',
                 'Maximum 96 players and 80 characters per name.',
               );
               return;
             }
-            team.players = people().concat(players);
+            team.players = keep.concat(players);
             d.close();
             renderPlayers();
           },
@@ -232,7 +251,7 @@ window.TeamUI = (() => {
         choice(t('Koppelen', 'Pairing'), methods, team.method, (key) => {
           if (key === 'groups' && !group) people().forEach((p, i) => (p.group = i % 2));
           team.method = key;
-          setup(state, root, go, start, save);
+          setup(state, root, go, start, save, clock, rules);
         }),
       );
       if (rating || team.method === 'manual')
@@ -261,6 +280,7 @@ window.TeamUI = (() => {
           const row = el('div', 'v-person');
           const inp = el('input');
           inp.value = p.name;
+          if (p.automatic) PlannerUI.selectDefault(inp, () => delete p.automatic);
           inp.maxLength = 80;
           inp.placeholder = t('Naam', 'Name');
           inp.autocomplete = 'off';
@@ -306,15 +326,17 @@ window.TeamUI = (() => {
           return inp;
         }
         function create() {
-          const p = { name: '', group: i };
+          const name = PlannerUI.nextName(team.players.map((p) => p.name), (n) => t('Speler ', 'Player ') + n);
+          const p = { name, group: i, automatic: true };
           team.players.push(p);
           return add(p);
         }
         const more = button(
           t('Toevoegen', 'Add'),
           () => {
-            create().focus();
+            const input = create();
             refresh();
+            input.focus();
           },
           'Plus',
         );
@@ -481,7 +503,7 @@ window.TeamUI = (() => {
       }
       main.append(inputs);
       const advanced = el('details', 'v-advanced');
-      advanced.append(el('summary', '', t('Geavanceerd', 'Advanced')));
+      advanced.append(el('summary', '', t('Extra instellingen', 'Extra settings')));
       const drawOptions = () => {
         const options = el('div', 'v-settings');
         for (const [key, label, values] of [
@@ -504,6 +526,7 @@ window.TeamUI = (() => {
           options.append(
             choice(label, values, team[key], (v) => {
               team[key] = v;
+              rules();
               drawOptions();
               refresh();
             }),
@@ -531,23 +554,17 @@ window.TeamUI = (() => {
             },
           ),
         );
-        options.append(
-          choice(
-            t('Rondeklok', 'Round timer'),
-            { off: t('Uit', 'Off'), on: t('Aan', 'On') },
-            team.timer ? 'on' : 'off',
-            (v) => {
-              team.timer = v === 'on';
-              drawOptions();
-              refresh();
-            },
-          ),
-        );
         advanced.querySelector('.v-settings')?.remove();
         advanced.append(options);
       };
       drawOptions();
-      main.append(advanced);
+      const settings = el('div');
+      settings.id = 'teamRoundSettings';
+      clock(settings, (enabled) => {
+        team.timer = enabled;
+        refresh();
+      });
+      main.append(settings, advanced);
     }
     footer.append(info, next);
     if (first) renderPlayers();

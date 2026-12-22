@@ -204,7 +204,7 @@ const tournament = require('../tournament.js');
 test('Fixed pairs have unique opponents, no double bookings and fair play counts',()=>{
   for(let n=2;n<=48;n++)for(const courts of [2,3,4,7,12]){
     const {complete,capacity,total}=tournament.plan(n*2,courts,{start:'21:00',end:'23:00',finals:'none'});
-    for(const count of new Set([1,Math.ceil(complete/3),Math.min(7,complete),complete])){
+    for(const count of new Set([1,Math.ceil(n/(2*capacity)),Math.ceil(complete/3),Math.min(7,complete),complete])){
       const games=tournament.fixtures(n,courts,count),pairs=new Set(),played=Array(n).fill(0);
       assert.equal(games.length,count);
       for(const round of games){
@@ -217,6 +217,7 @@ test('Fixed pairs have unique opponents, no double bookings and fair play counts
         }
       }
       assert.equal(pairs.size,Math.min(capacity*count,total));
+      if(count*capacity*2>=n)assert.ok(played.every(matches=>matches>0));
       assert.ok(Math.max(...played)-Math.min(...played)<=1,[n,courts,count,played].join(' '));
     }
   }
