@@ -292,10 +292,12 @@ test('Shared clock controls, compact preferences and rules reflect the selected 
     assert.ok((await card.boundingBox()).height < 64);
     assert.ok((await card.boundingBox()).width >= (await root.boundingBox()).width - 2);
     assert.ok(await card.locator('.clock-fields').isHidden());
-    await toggle.tap();
-    assert.ok(await card.locator('.clock-fields').isVisible());
+    // Chromium can suppress the synthetic keyboard click while a touch tap
+    // is still active. Exercise keyboard first, then switch off by touch.
     await toggle.focus();
     await toggle.press('Space');
+    assert.ok(await card.locator('.clock-fields').isVisible());
+    await toggle.tap();
     await card.locator('.clock-fields').waitFor({state:'hidden'});
     assert.ok(await card.locator('.clock-fields').isHidden());
     if (mode === 'team') {
