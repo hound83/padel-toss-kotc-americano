@@ -211,8 +211,8 @@
   .koc-round-settings{
     display:grid;gap:12px 16px;margin:0 0 20px;
   }
-  .koc-choice-group,.koc-clock-settings{display:grid;gap:8px;min-width:0;}
-  .koc-choice-group h3,.koc-clock-settings h3{
+  .koc-choice-group,.clock-setting{display:grid;gap:8px;min-width:0;}
+  .koc-choice-group h3,.clock-setting h3{
     margin:0;font-size:var(--fs-md);font-weight:800;color:var(--teal-900);
   }
   .koc-choice-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
@@ -224,29 +224,29 @@
   .koc-choice-card:has(input:focus-visible){outline:2px solid var(--teal-700);outline-offset:2px;}
   .koc-choice-card input{margin:3px 0 0;accent-color:var(--teal-900);}
   .koc-choice-card small{grid-column:2;font-size:var(--fs-sm);line-height:1.4;color:var(--ink-soft);}
-  .koc-clock-card{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--mist);}
-  .koc-clock-card header{display:flex;justify-content:space-between;align-items:center;gap:8px;}
-  .koc-clock-settings .round-option-checkbox{position:relative;min-height:36px;}
-  .koc-clock-settings input[role="switch"]{
+  .clock-card{border:1.5px solid var(--line);border-radius:10px;background:var(--mist);}
+  .clock-card header{margin:0;padding:0;border:0;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .clock-setting .round-option-checkbox{position:relative;min-height:36px;}
+  .clock-setting input[role="switch"]{
     appearance:none;position:relative;margin:0;inline-size:40px;block-size:24px;border-radius:20px;
     border:1px solid var(--teal-700);background:var(--surface);cursor:pointer;
   }
-  .koc-clock-settings input[role="switch"]::before{
+  .clock-setting input[role="switch"]::before{
     content:"";position:absolute;inset:3px auto 3px 3px;aspect-ratio:1;border-radius:50%;background:var(--teal-900);
   }
-  .koc-clock-settings input[role="switch"]:checked{background:var(--teal-900);}
-  .koc-clock-settings input[role="switch"]:checked::before{inset-inline-start:19px;background:var(--ball);}
-  .koc-clock-settings .round-option-checkbox label{inline-size:3em;cursor:pointer;}
-  .koc-clock-fields{margin-top:8px;}
-  .koc-clock-fields[inert]{visibility:hidden;}
-  .koc-clock-fields input[type=number]{width:100%;}
-  @media(min-width:781px){
-    .koc-round-settings{grid-template-columns:minmax(0,1fr) minmax(260px,.48fr);row-gap:8px;}
-    .koc-choice-group,.koc-clock-settings{grid-row:span 2;grid-template-rows:subgrid;}
-    .koc-choice-group{grid-column:1;}
-    .koc-choice-group + .koc-choice-group{margin-top:4px;}
-    .koc-clock-settings{grid-column:2;grid-row:1/span 2;}
-    .koc-clock-card{grid-row:2;}
+  .clock-setting input[role="switch"]:checked{background:var(--teal-900);}
+  .clock-setting input[role="switch"]:checked::before{inset-inline-start:19px;background:var(--ball);}
+  .clock-setting .round-option-checkbox label{inline-size:3em;cursor:pointer;}
+  .clock-setting{flex:1 0 100%;width:100%;min-width:0}
+  .clock-card{position:relative;padding:6px 12px}
+  .clock-fields{font-size:var(--fs-sm);font-weight:600}
+  .clock-fields .round-option-field{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .clock-fields input[type=number]{font-size:16px;padding:5px 8px;min-height:36px}
+  .clock-fields:not([hidden]){padding:6px 0}
+  .clock-card h3{line-height:1.3}
+  .clock-setting .round-option-checkbox label{display:flex;align-items:center;min-height:36px}
+  @media(min-width:700px){
+    .clock-fields:not([hidden]){position:absolute;top:50%;right:132px;transform:translateY(-50%);padding:0}
   }
   @media(max-width:540px){.koc-choice-list{grid-template-columns:1fr;}}
   .masthead:has(+ .round-rules:not([hidden])){margin-bottom:14px;padding-bottom:12px;}
@@ -965,12 +965,12 @@
   .live-upcoming .team-score{ font-family:var(--font-mono); font-weight:700; color:var(--teal-900); }
 
   .toss-start-options{margin:16px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
-  .toss-plan-fields{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;margin:14px 0;}
-  .toss-plan-fields>.field-group{flex:0 1 15rem;min-width:0;margin:0;}
+  .toss-plan-fields{align-items:flex-start;margin:12px 0;}
+  .toss-plan-fields>.field-group{gap:0;min-width:0;margin:0;}
   .toss-plan-fields input{min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;font:inherit;background:var(--surface);color:var(--ink);}
   .toss-court-numbers{flex:2 1 260px;min-width:0;margin:0;padding:0;border:0;}
   .toss-court-numbers legend{padding:0;margin-bottom:8px;font-size:var(--fs-xs);font-weight:600;color:var(--teal-900);text-transform:uppercase;letter-spacing:.04em;}
-  .toss-court-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr));gap:8px;}
+  .toss-court-fields{display:grid}
   .toss-court-fields .field-group{min-width:0;margin:0;}
   .toss-court-fields label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
   .round-time{font-family:var(--font-mono);font-size:var(--fs-sm);font-weight:650;white-space:nowrap;}
@@ -979,15 +979,54 @@
   .toss-start-options summary{cursor:pointer;font-weight:750;color:var(--teal-900);}
   .toss-plan-fields small[hidden]{display:none;}
   .toss-start-options p{margin:10px 0;font-size:var(--fs-sm);line-height:1.5;}
-  .toss-start-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,415px),1fr));gap:8px;margin:12px 0;}
-  .toss-start-player{display:grid;grid-template-columns:repeat(3,max-content) minmax(0,1fr);align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px;}
-  .toss-start-player>span{grid-column:1/-1;font-weight:650;overflow-wrap:anywhere;}
-  .toss-start-options[open]{width:100%;max-width:none;}
-  .toss-start-player select,.koc-level select,#prefGroup{max-width:100%;min-width:0;padding:6px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink);}
-  .koc-level{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .toss-start-options summary{user-select:none;-webkit-user-select:none}
+  .toss-start-options[open]{width:100%;min-width:0;}
+  .toss-start-options .field-group>label,.toss-start-options legend{font-size:13px;font-weight:650;letter-spacing:0;text-transform:none;line-height:1.3}
+  .toss-start-options .field-group>label,.toss-start-options legend{margin-bottom:5px}
+  .toss-plan-fields{gap:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.45fr)}
+  .toss-plan-fields input,.pref-toolbar input{min-height:39px;font-size:16px;padding:6px 8px}
+  .toss-court-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,64px),1fr));gap:5px}
+  #kocSessionSettings{display:block}
+  #kocSessionSettings .toss-court-fields{grid-template-columns:repeat(auto-fill,minmax(min(100%,84px),1fr))}
+  .pref-toolbar{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:10px 0;color:var(--ink-soft);font-size:14px}
+  .pref-toolbar input{min-width:0;max-width:22rem;flex:1;background:var(--surface);border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+  button.pref-help{font-weight:650;font-size:14px;background:none;border:0;color:var(--teal-700);padding:8px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .toss-start-grid{border:1px solid var(--line);border-radius:9px;overflow:auto;max-height:min(278px,44vh);scroll-padding-top:42px}
+  .pref-empty{padding:10px;text-align:center}
+  .pref-head,.toss-start-player,.koc-level{display:grid;grid-template-columns:minmax(0,1fr) 64px 105px minmax(110px,22%);align-items:center;gap:6px;padding:3px 10px;font-size:15px;overflow-wrap:anywhere;line-height:1.25}
+  .pref-head{position:sticky;top:0;z-index:1;background:var(--mist);font-size:13px;font-weight:700;color:var(--ink-soft);padding-block:8px;text-align:center}
+  .pref-head span:first-child,.pref-head span:last-child{text-align:left}
+  .koc-level{grid-template-columns:minmax(0,1fr) minmax(110px,22%);margin:0}
+  .toss-start-player,.koc-level+.koc-level{border-top:1px solid var(--line)}
+  .toss-start-player:focus-within,.koc-level:focus-within,.toss-start-player:has(input:checked){background:#f1f8fe}
+  .toss-start-player label,.pref-paired{justify-content:center;min-height:38px;margin:0;text-align:center}
+  .pref-paired{display:flex;align-items:center;color:var(--teal-700);font-weight:700}
+  .toss-start-player select,.koc-level select,#prefGroup{max-width:100%;min-width:0;min-height:36px;font:inherit;padding:5px 24px 5px 7px;border:1px solid var(--line);border-radius:7px;background-color:white;color:var(--ink)}
+  .toss-start-grid [hidden]{display:none}
+  #tossStartStatus{color:var(--ink-soft);margin:8px 0 0;font-size:13px}
+  @media(max-width:850px){
+    .toss-plan-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .toss-court-numbers{grid-column:1/-1}
+  }
+  @media(max-width:560px){
+    .toss-start-options{padding:10px}
+    .toss-plan-fields{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .toss-plan-fields>.field-group:nth-child(2){grid-row:2;grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:6px}
+    .toss-plan-fields>.field-group:nth-child(2) input{width:82px}
+    .toss-plan-fields>.field-group:nth-child(2) label{margin:0}
+    .pref-head,.toss-start-player{grid-template-columns:minmax(0,1fr) 41px 50px 94px;gap:1px;padding-inline:4px;font-size:14px}
+    .pref-head{font-size:12px}
+    .toss-start-player select,.koc-level select{font-size:14px;padding-inline:3px 17px;background-position:right 3px center}
+    .pref-head span:last-child{padding-left:6px}
+    .pref-toolbar{gap:5px}
+    #tossStartOptions,#kocExtras{margin-inline:-8px;width:calc(100% + 16px)}
+  }
+  @media(max-width:350px){
+    .pref-head,.toss-start-player{grid-template-columns:minmax(0,1fr) 39px 48px 88px;padding-inline:2px}
+    .toss-start-player select{font-size:13px}
+  }
   .next-team{border-top:2px solid var(--teal-900);}
   #rerollStatus:empty{display:none;}
-  @media(max-width:500px){.toss-start-player{grid-template-columns:repeat(3,auto);}.toss-start-player select{grid-column:1/-1;}}
   @page{size:A4 portrait;margin:0;}
   @media print{
     body.print-schedule{margin:0!important;padding:0!important;}
@@ -1554,9 +1593,10 @@
         <button class="koc-waiting-action" type="button" id="kocWaitingToggle" aria-controls="kocWaitingFields"></button>
         <details class="toss-start-options" id="kocExtras"><summary data-i18n="extraSettings">Extra instellingen</summary>
         <div class="toss-plan-fields" id="kocSessionSettings"></div>
-        <p data-i18n="prefLevel"></p><div class="toss-start-grid" id="kocLevelGrid"></div>
-        <p id="kocCourtError" role="alert" hidden></p>
+        <div class="pref-toolbar"><input type="search" autocomplete="off" id="kocPrefSearch"><strong data-i18n="prefLevel"></strong></div>
+        <div class="toss-start-grid" id="kocLevelGrid"></div>
       </details>
+      <p class="toss-start-error" id="kocCourtError" role="alert" hidden></p>
       <p class="card-help" id="kocPairHelp"></p>
       <div class="koc-roster" id="kocRoster">
           <div class="koc-roster-group" id="kocLowestFields" role="group" aria-labelledby="kocLowestHeading" hidden>
@@ -1597,7 +1637,7 @@
       <p class="score-unit" data-i18n="kocScoreHint"></p>
       <div class="koc-result" id="kocRoundCards"></div>
       <button class="btn btn-primary" id="kocRoundNext" type="button" data-i18n="kocNextRound"></button>
-      <button class="btn btn-ghost" id="kocSub" type="button" data-i18n="kocSub"></button>
+      <button class="btn btn-ghost" id="kocSub" type="button" data-i18n="kocSubstitute"></button>
       <details class="koc-round-history"  id="kocRoundHistory" hidden></details>
     </section>
     <div class="koc-result" id="kocResult"></div>
@@ -1675,14 +1715,18 @@
       <summary data-i18n="extraSettings">Extra instellingen</summary>
       <div class="toss-plan-fields" id="tossSessionSettings"></div>
       <label id="prefGroupLabel" hidden><span data-i18n="prefGroup"></span> <select id="prefGroup"></select></label>
-      <p data-i18n="tossStartHelp">Start garandeert een plek in ronde 1. Koppel twee namen om ze samen te laten starten. De planner loot voor elk startduo een eigen baan zolang er banen vrij zijn. Daarna probeert de planner hun speel- en rustbeurten gelijk te houden. Met Laatste vrij krijgt een speler zo mogelijk rust in de laatste ronde.</p>
+      <div class="pref-toolbar">
+        <input id="prefSearch" type="search" autocomplete="off">
+        <button type="button" class="pref-help" aria-controls="prefHelp" aria-expanded="false" data-i18n="prefHelpLabel"></button>
+      </div>
+      <p data-i18n="tossStartHelp" id="prefHelp" hidden></p>
       <div class="toss-start-grid" id="tossStartGrid"></div>
       <p id="tossStartStatus" role="status"></p>
     </details>
     <p class="toss-start-error" id="tossStartError" role="alert" hidden></p>
     <p class="toss-wait-warning" id="tossWaitWarning" hidden></p>
 
-    <p class="error-msg" id="step2DupError" data-i18n="dupNameError">Dubbele namen zijn niet toegestaan — gemarkeerd hieronder.</p>
+    <p class="error-msg" id="step2DupError" role="alert" data-i18n="dupNameError">Dubbele namen zijn niet toegestaan — gemarkeerd hieronder.</p>
 
     <div class="actions-row">
       <button class="btn btn-ghost" id="backTo1" data-i18n="backBtn">← Terug</button>
@@ -1997,22 +2041,26 @@
       tossStartTime: "Starttijd (optioneel)",
       tossRoundMinutes: "Rondeduur (min)",
       tossCourtNumbers: "Baanaanduidingen", extraSettings:"Extra instellingen", prefGroup:"Groep", prefLevel:"Speelniveau",
-      prefNeutral:"Geen aanduiding",prefBeginner:"Beginner",prefStrong:"Sterk",
+      prefHelpLabel:"Uitleg", prefSearch:"Zoek speler", prefEmpty:"Geen spelers gevonden",
+      prefNeutral:"Geen",prefBeginner:"Beginner",prefStrong:"Sterk",
       tossStartRest:"Laatste vrij",tossStartRestAria:"Laatste vrij voor {name}, indien mogelijk",
       pdfBtn:"PDF downloaden",rerollBtn:"Opnieuw loten",rerollDone:"Opnieuw geloot vanaf ronde {n}.",rerollNone:"Alle rondes zijn al gespeeld of bevatten een uitslag.", printRest:"Rust",
       tossStartTimeError: "Vul uren en minuten in, bijvoorbeeld 11:00, of laat het veld leeg.",
       tossRoundMinutesError: "Kies een rondeduur van 1 tot en met 240 minuten.",
       tossCourtNumbersError: "Geef elke baan een unieke naam of een uniek nummer (maximaal 40 tekens).",
       tossStartTitle: "Extra instellingen voor Toss",
-      tossStartHelp: "Start garandeert een plek in ronde 1. Koppel twee namen om ze samen te laten starten. De planner loot voor elk startduo een eigen baan zolang er banen vrij zijn. Daarna probeert de planner hun speel- en rustbeurten gelijk te houden. Met Laatste vrij krijgt een speler zo mogelijk rust in de laatste ronde.",
+      tossStartHelp: "Start garandeert een plek in ronde 1. Koppel twee namen om ze samen te laten starten. De planner loot voor elk startduo een eigen baan zolang er banen vrij zijn. Daarna probeert de planner hun speel- en rustbeurten gelijk te houden. Met Laatste vrij krijgt een speler zo mogelijk rust in de laatste ronde. Het niveau helpt om evenwichtige koppels te maken.",
       tossStartPlay: "Start",
       tossStartPlayAria: "Speelt zeker in ronde 1: {name}",
       tossStartCount: "{n} van de {slots} speelplekken in ronde 1 vastgelegd.",
       tossStartTooMany: "Er zijn {n} spelers vastgezet voor {slots} speelplekken. Vink minder spelers aan of kies meer banen.",
       tossWaitImpossible: "Met {n} spelers en {slots} speelplekken moet meer dan de helft per ronde wachten. Twee opeenvolgende wachtrondes zijn daardoor onvermijdelijk. Kies meer banen of minder spelers om dit te voorkomen.",
+      competitiveToss: "Competitieve Toss",
+      socialToss: "Standaard Toss",
+      competitiveHint: "Kies bij Speelvormen de tegel Americano / Toss met klassement. Vul na elke ronde de uitslag in punten of games in. Beide partners krijgen hun eigen teamscore voor het individuele klassement.",
       tossRules: "Toss draait om gezelligheid en kennismaken. Het schema bepaalt de baan en de koppels per ronde. De spelers spreken zelf een telling af, bijvoorbeeld de gebruikelijke padeltelling met 15, 30 en 40. Uitslagen bijhouden is niet nodig.",
       splitRules: "Iedereen speelt binnen de eigen niveaugroep. Het schema bepaalt de baan en de koppels per ronde. Bij groepen met score-invoer telt de eindstand mee voor het klassement van die groep.",
-      americanoRules: "De partners wisselen per ronde. De eindstand van elke wedstrijd telt mee voor het individuele klassement.",
+      americanoRules: "Je wisselt per ronde van partner. Vul per baan de eindstand in. Beide partners krijgen de score van hun eigen team voor het individuele klassement.",
       kocRules: "Winnaars gaan één baan omhoog en verliezers één baan omlaag. Winnaars op de hoogste baan blijven staan. Verliezers op baan 1 blijven staan of wisselen met het wachtduo, als dat meedoet. Op elke baan worden nieuwe koppels gevormd.",
       kocServiceIntro: "Een Spaanse toss bepaalt welk duo als eerste serveert. Elke rally telt als één punt. Per servicebeurt serveert één speler vier rally’s.",
       kocServiceA: "Eerste speler van het duo dat de Spaanse toss won.",
@@ -2020,11 +2068,9 @@
       kocServiceC: "Tweede speler van het duo dat de Spaanse toss won.",
       kocServiceD: "Tweede speler van het andere duo.",
       kocServiceRepeat: "Herhaal de servicevolgorde. Bij een gelijke stand na afloop van de speeltijd volgt één beslissend punt.",
-      timerOption: "Rondeklok gebruiken",
       timerSettingsTitle: "Rondeklok",
       timerOn: "Aan",
       timerOff: "Uit",
-      timerKocPlay: "Rondeduur (min)",
       timerPlay: "Speeltijd (minuten)",
       timerHeading: "Rondeklok · ronde {n}",
       timerDuration: "Tijd (mm:ss)",
@@ -2238,7 +2284,7 @@
       editRoundsPlayedLabel: 'Rondes al gespeeld',
       editRoundsPlayedOf: 'van de {n} rondes',
       formatHeading: 'Wat voor speelvorm?',
-      bookingError:'De rondes passen niet vóór de eindtijd. Verkort de rondes of wijzig de tijd.',kocSub:'Invaller vanaf volgende ronde',changeV4:'Teamtoernooi, niveaugroepen bij Toss en Americano, invallers, Mijn baan en QR-codes.',formatTeam:'Teamtoernooi',teamDesc:'Speel met vaste koppels voor de winst.',teamDetail:'Met teamklassement en optionele finales.',teamAction:'Kies Teamtoernooi',oneGroup:'Eén groep',severalGroups:'Niveaugroepen',teamRulesTitle:'Spelregels teamtoernooi',teamRules:'Je speelt met je vaste partner tegen wisselende tegenstanders. Bij een ongelijk aantal wedstrijden tellen de gemiddelden. In een finale moet één team winnen.',
+      bookingError:'De rondes passen niet vóór de eindtijd. Verkort de rondes of wijzig de tijd.',kocSubstitute:'Invaller vanaf volgende ronde',changeV4:'Teamtoernooi, niveaugroepen bij Toss en Americano, invallers, Mijn baan en QR-codes.',formatTeam:'Teamtoernooi',teamDesc:'Speel met vaste koppels voor de winst.',teamDetail:'Met teamklassement en optionele finales.',teamAction:'Kies Teamtoernooi',oneGroup:'Eén groep',severalGroups:'Niveaugroepen',teamRulesTitle:'Spelregels teamtoernooi',teamRules:'Je speelt met je vaste partner tegen wisselende tegenstanders. Bij een ongelijk aantal wedstrijden tellen de gemiddelden. In een finale moet één team winnen.',
       formatToss: 'Toss',
       formatTossDesc: 'Alleen een schema, geen uitslagen invullen',
       formatSplitToss: 'Gesplitste toss',
@@ -2352,19 +2398,23 @@
       tossStartTime: "Start time (optional)",
       tossRoundMinutes: "Round duration (min)",
       tossCourtNumbers: "Court names or numbers", extraSettings:"Extra settings", prefGroup:"Group", prefLevel:"Player level",
-      prefNeutral:"Unspecified",prefBeginner:"Beginner",prefStrong:"Strong",
+      prefHelpLabel:"Help", prefSearch:"Find player", prefEmpty:"No players found",
+      prefNeutral:"None",prefBeginner:"Beginner",prefStrong:"Strong",
       tossStartRest:"Final round off",tossStartRestAria:"Final round off for {name}, if possible",
       pdfBtn:"Download PDF",rerollBtn:"Redraw schedule",rerollDone:"Redrawn from round {n}.",rerollNone:"All rounds have been played or have a score.", printRest:"Rest",
       tossStartTimeError: "Enter hours and minutes, for example 11:00, or leave this field empty.",
       tossRoundMinutesError: "Choose a round duration between 1 and 240 minutes.",
       tossCourtNumbersError: "Give each court a unique name or number (up to 40 characters).",
       tossStartTitle: "Extra settings for Toss",
-      tossStartHelp: "Start guarantees a place in round 1. Link two names to start them as partners. Each opening pair is drawn onto a separate court while courts are available. Later the planner tries to give them the same playing and resting rounds. Select Final round off to give a player a break in the last round if possible.",
+      tossStartHelp: "Start guarantees a place in round 1. Link two names to start them as partners. Each opening pair is drawn onto a separate court while courts are available. Later the planner tries to give them the same playing and resting rounds. Select Final round off to give a player a break in the last round if possible. Levels help balance pairs.",
       tossStartPlay: "Start",
       tossStartPlayAria: "Must play in round 1: {name}",
       tossStartCount: "{n} of {slots} playing places in round 1 reserved.",
       tossStartTooMany: "{n} players are selected for {slots} playing places. Select fewer players or add courts.",
       tossWaitImpossible: "With {n} players and {slots} playing places, more than half the players must wait each round. Consecutive breaks are unavoidable. Add courts or reduce the number of players to prevent this.",
+      competitiveToss: "Competitive Toss",
+      socialToss: "Standard Toss",
+      competitiveHint: "Choose Americano / Toss with standings from the format menu. Enter points or games after each round. Each partner earns their team’s score for the individual standings.",
       tossRules: "Toss is a social format for meeting other players. The schedule sets the court and pairings for each round. Players agree how to count the score. Standard padel scoring (15, 30, 40) is a good option. There are no scores to submit.",
       splitRules: "Players compete within their own level group. The schedule sets the court and pairings for each round. If score entry is enabled, the final score counts towards that group’s standings.",
       americanoRules: "Partners rotate each round. The final score of each match counts towards the individual standings.",
@@ -2375,11 +2425,9 @@
       kocServiceC: "Second player from the pair that won the Spanish toss.",
       kocServiceD: "Second player from the other pair.",
       kocServiceRepeat: "Then repeat this order. If tied when time runs out, play one more point to decide the match.",
-      timerOption: "Use a round clock",
       timerSettingsTitle: "Round clock",
       timerOn: "On",
       timerOff: "Off",
-      timerKocPlay: "Round length (min)",
       timerPlay: "Playing time (minutes)",
       timerHeading: "Round clock · round {n}",
       timerDuration: "Time (mm:ss)",
@@ -2593,7 +2641,7 @@
       editRoundsPlayedLabel: 'Rounds already played',
       editRoundsPlayedOf: 'of {n} rounds',
       formatHeading: 'What kind of format?',
-      bookingError:'Rounds exceed the booking. Shorten them or change the end time.',kocSub:'Substitute from next round',changeV4:'Team tournament, skill groups under Toss and Americano, substitutions, My court and QR codes.',formatTeam:'Team tournament',teamDesc:'Play with the same partner throughout.',teamDetail:'Team standings and optional finals.',teamAction:'Choose Team tournament',oneGroup:'One group',severalGroups:'Skill groups',teamRulesTitle:'Team tournament rules',teamRules:'Stay with your partner and face different opponents. We use averages when match counts differ. A final must have a winner.',
+      bookingError:'Rounds exceed the booking. Shorten them or change the end time.',kocSubstitute:'Substitute from next round',changeV4:'Team tournament, skill groups under Toss and Americano, substitutions, My court and QR codes.',formatTeam:'Team tournament',teamDesc:'Play with the same partner throughout.',teamDetail:'Team standings and optional finals.',teamAction:'Choose Team tournament',oneGroup:'One group',severalGroups:'Skill groups',teamRulesTitle:'Team tournament rules',teamRules:'Stay with your partner and face different opponents. We use averages when match counts differ. A final must have a winner.',
       formatToss: 'Toss',
       formatTossDesc: 'Just a schedule, no results to fill in',
       formatSplitToss: 'Split Toss',
@@ -3161,15 +3209,40 @@
     return select;
   }
 
+  function filterPreferences(grid,search){
+    search.placeholder = t('prefSearch');
+    search.setAttribute('aria-label',t('prefSearch'));
+    const empty = liveElement('p','pref-empty',t('prefEmpty'));
+    empty.setAttribute('role','status');
+    grid.appendChild(empty);
+    function filter(){
+      const query = PlannerUI.nameKey(search.value);
+      let count = 0;
+      for (const row of grid.querySelectorAll('[data-pref-name]')){
+        row.hidden = !PlannerUI.nameKey(row.dataset.prefName).includes(query);
+        if (!row.hidden) count++;
+      }
+      empty.hidden = count > 0;
+    }
+    search.oninput = () => { filter(); grid.scrollTop = 0; };
+    filter();
+  }
+  const prefHelp = document.getElementById('prefHelp');
+  document.querySelector('.pref-help').onclick = function(){
+    prefHelp.hidden = !prefHelp.hidden;
+    this.setAttribute('aria-expanded',String(!prefHelp.hidden));
+  };
   function renderKocExtras(k){
     renderTossSessionSettings(true);
     var root = document.getElementById('kocLevelGrid');
     root.replaceChildren();
     k.roster.slice(0,kocCapacity(k)).forEach(function(person,i){
       var name = kocPlayerName(i), label = liveElement('label','koc-level',name);
+      label.dataset.prefName = name;
       label.appendChild(levelSelect(name,person.level,function(value){ person.level = value; k.assignment = null; renderKocResult(); }));
       root.appendChild(label);
     });
+    filterPreferences(root,document.getElementById('kocPrefSearch'));
   }
 
   function renderKoc(){
@@ -3380,13 +3453,22 @@
     });
     var warning = document.getElementById('kocDupError');
     warning.hidden = !hasDuplicates;
-    warning.textContent = hasDuplicates ? t('kocDup') : '';
+    if (hasDuplicates) {
+      const fields = Array.from(document.querySelectorAll('#kocRoster .koc-player input[type=text]'));
+      const matches = new Map();
+      for (const i of duplicates) {
+        const key = PlannerUI.nameKey(kocPlayerName(i));
+        if (!matches.has(key)) matches.set(key,[]);
+        matches.get(key).push(fields[i]);
+      }
+      PlannerUI.showDuplicates(warning,t('kocDup'),[...matches.values()],input => fields.indexOf(input)+1);
+    } else warning.replaceChildren();
     var incompletePair = kocIncompleteWaitingPair(k, attendees.length);
     var plannerIncomplete = k.guided === true && !kocGuidedReady(k,attendees.length);
     var waitingError = document.getElementById('kocWaitingError');
     waitingError.hidden = !incompletePair && !plannerIncomplete;
     waitingError.textContent = incompletePair ? t('kocWaitingPairNeeded') : plannerIncomplete ? t('kocPlannerFull') : '';
-    document.getElementById('kocRoll').disabled = attendees.length < 4 || incompletePair || plannerIncomplete || hasDuplicates;
+    document.getElementById('kocRoll').disabled = attendees.length < 4 || incompletePair || plannerIncomplete || hasDuplicates || !document.getElementById('kocCourtError').hidden;
     document.getElementById('kocCopy').disabled = !k.assignment || hasDuplicates;
     document.getElementById('kocSave').disabled = hasDuplicates;
     document.getElementById('kocPresent').disabled = hasDuplicates;
@@ -4271,6 +4353,7 @@
   })();
 
   function renderCourtsPreview(){
+    if (state.format === 'splitToss' && state.step === 1) renderRoundRules();
     if (state.format === 'splitToss'){
       syncLevelAvailability();
       var counts = readLevelCounts();
@@ -4531,25 +4614,16 @@
   var splitRoundField = document.getElementById('splitRoundField');
   var splitRoundInput = document.getElementById('splitRoundInput');
 
-  // Marks (and reports) duplicate names among a set of inputs. Comparison is
-  // a full trimmed, case-insensitive string match — "Jan S" and "Jan D" are
-  // different names and won't be flagged; only an exact match (ignoring case
-  // and surrounding spaces) counts as a duplicate. Blank fields are ignored.
-  function markDuplicatesAmong(inputs){
-    var counts = {};
-    inputs.forEach(function(inp){
-      var v = inp.value.trim().toLowerCase();
-      if (!v) return;
-      counts[v] = (counts[v] || 0) + 1;
-    });
-    var anyDup = false;
-    inputs.forEach(function(inp){
-      var v = inp.value.trim().toLowerCase();
-      var isDup = !!v && counts[v] > 1;
-      inp.classList.toggle('dup-name-input', isDup);
-      if (isDup) anyDup = true;
-    });
-    return anyDup;
+  function markDuplicatesAmong(inputs, message, title, grids){
+    var groups = PlannerUI.markNames(inputs,message,input => input.value.trim() || (grids ? input.placeholder : ''));
+    if (groups.length) {
+      PlannerUI.showDuplicates(message,title,groups,input => {
+        var index = grids ? grids.findIndex(grid => grid.contains(input)) : -1;
+        if (index < 0) return inputs.indexOf(input) + 1;
+        return t(LEVELS[index].labelKey) + ' ' + (Array.from(grids[index].querySelectorAll('input[type=text]')).indexOf(input) + 1);
+      });
+    }
+    return !!groups.length;
   }
 
   var step2DupError = document.getElementById('step2DupError');
@@ -4557,8 +4631,11 @@
   function checkStep2Duplicates(){
     var container = state.format === 'splitToss' ? document.getElementById('namesSplitBlock') : document.getElementById('namesSingleBlock');
     var inputs = Array.from(container.querySelectorAll('.name-field input'));
-    var hasDup = markDuplicatesAmong(inputs);
+    var split = state.format === 'splitToss';
+    if (split) inputs = activeLevelIndexes().flatMap(i => Array.from(levelNamesGrids[i].querySelectorAll('.name-field input')));
+    var hasDup = markDuplicatesAmong(inputs,step2DupError,t('dupNameError'),split ? levelNamesGrids : []);
     step2DupError.classList.toggle('visible', hasDup);
+    document.getElementById('generateBtn').disabled = hasDup || !document.getElementById('tossStartError').hidden;
     return hasDup;
   }
 
@@ -4706,10 +4783,8 @@
       (parent || root).appendChild(group);
       input.addEventListener('input',function(){
         update(input);
+        if (parent) markCourts();
         if (koc){
-          var message = tossSessionError();
-          var error = document.getElementById('kocCourtError');
-          error.hidden = !message; error.textContent = message ? t(message) : '';
           renderKocCount(); renderKocResult(); renderRoundRules();
           document.getElementById('kocLowestHeading').textContent = t('kocEntryMode');
           document.querySelectorAll('.koc-entry-marker').forEach(function(marker){marker.textContent=courtName(1);});
@@ -4770,6 +4845,22 @@
         input.maxLength = 40;
       })(index);
     }
+    function markCourts(){
+      const fields = Array.from(courts.querySelectorAll('input'));
+      const labels = fields.map(field => field.value.trim().toLowerCase());
+      fields.forEach((field,i) => {
+        const label = labels[i];
+        const invalid = !label || label.length > 40 || labels.indexOf(label) !== labels.lastIndexOf(label);
+        field.setAttribute('aria-invalid', String(invalid));
+        field.setAttribute('aria-describedby', koc ? 'kocCourtError' : 'tossStartError');
+      });
+      if (koc){
+        const error = document.getElementById('kocCourtError');
+        error.hidden = !fields.some(field => field.getAttribute('aria-invalid') === 'true');
+        error.textContent = error.hidden ? '' : t('tossCourtNumbersError');
+      }
+    }
+    markCourts();
   }
 
   function tossSetupName(value, index){
@@ -4986,7 +5077,7 @@
     error.hidden = valid;
     warning.textContent = tf('tossWaitImpossible',{n:n,slots:slots});
     warning.hidden = n <= slots*2;
-    document.getElementById('generateBtn').disabled = !valid;
+    document.getElementById('generateBtn').disabled = !valid || step2DupError.classList.contains('visible');
     return valid;
   }
 
@@ -5007,11 +5098,19 @@
     var choices = tossStartChoices();
     var paired = new Set(choices.pairs.flat());
     var grid = document.getElementById('tossStartGrid');
-    grid.replaceChildren();
+    const search = document.getElementById('prefSearch');
+    if (grid.dataset.group !== String(group)) search.value = '';
+    grid.dataset.group = group;
+    const heading = liveElement('div','pref-head');
+    for (const title of [editText('Naam','Name'),t('tossStartPlay'),t('tossStartRest'),editText('Niveau','Level')])
+      heading.appendChild(liveElement('span','',title));
+    grid.replaceChildren(heading);
     preferenceRoster(group).forEach(function(value,index){
       var name = preferenceName(value,index,group);
       var row = liveElement('div','toss-start-player');
+      row.dataset.prefName = name;
       row.appendChild(liveElement('span','',name));
+      if (paired.has(index)) row.appendChild(liveElement('small','pref-paired',editText('Duo','Pair')));
       (paired.has(index) ? ['Rest'] : ['Play','Rest']).forEach(function(kind){
         var label = liveElement('label','');
         var input = document.createElement('input');
@@ -5021,7 +5120,8 @@
         input.setAttribute('aria-label',tf('tossStart'+kind+'Aria',{name:name}));
         if (kind === 'Rest') input.checked = choices.lastRest.includes(index);
         if (kind === 'Play') input.checked = choices.players.includes(index);
-        label.append(input,liveElement('span','',t('tossStart'+kind)));
+        label.title = input.getAttribute('aria-label');
+        label.append(input);
         input.addEventListener('change',function(){
           if (kind === 'Rest'){
             var current = tossStartChoices();
@@ -5041,6 +5141,7 @@
       row.appendChild(levelSelect(name,choices.levels[index],function(value){tossStartChoices().levels[index]=value;}));
       grid.appendChild(row);
     });
+    filterPreferences(grid,search);
     refreshNameLinks();
     validateTossStart();
   }
@@ -5069,7 +5170,6 @@
 
   function buildNameInputs(){
     var isSplit = state.format === 'splitToss';
-    document.getElementById('tossStartOptions').hidden = state.format !== 'toss';
     document.getElementById('tossStartError').hidden = true;
     document.getElementById('tossWaitWarning').hidden = true;
     namesSingleBlock.style.display = isSplit ? 'none' : '';
@@ -5127,6 +5227,8 @@
   levelResultsToggles.forEach(function(toggle, i){
     toggle.addEventListener('change', function(e){
       state.levelResults[i] = e.target.checked;
+      renderRoundRules();
+      scheduleAutosave();
     });
   });
 
@@ -5139,6 +5241,7 @@
     v = Math.max(1, Math.min(maxSplit, v));
     splitRoundInput.value = v;
     state.splitRound = v;
+    if (state.regroupEnabled) renderRoundRules();
   }
 
   document.getElementById('roundsMinus').addEventListener('click', function(){
@@ -5163,15 +5266,16 @@
     state.regroupEnabled = e.target.checked;
     splitRoundField.classList.toggle('collapsed', !e.target.checked);
     if (e.target.checked) syncSplitRoundBounds();
+    renderRoundRules();
   });
   document.getElementById('splitRoundMinus').addEventListener('click', function(){
     var v = Math.max(1, parseInt(splitRoundInput.value, 10) - 1);
-    splitRoundInput.value = v; state.splitRound = v;
+    splitRoundInput.value = v; state.splitRound = v; renderRoundRules();
   });
   document.getElementById('splitRoundPlus').addEventListener('click', function(){
     var maxSplit = parseInt(splitRoundInput.max, 10) || (state.rounds - 1);
     var v = Math.min(maxSplit, parseInt(splitRoundInput.value, 10) + 1);
-    splitRoundInput.value = v; state.splitRound = v;
+    splitRoundInput.value = v; state.splitRound = v; renderRoundRules();
   });
   splitRoundInput.addEventListener('change', function(){
     syncSplitRoundBounds();
@@ -5220,6 +5324,10 @@
   }
   function applyScheduleEdits(){
     if (editKind() !== 'details' || tossSessionError()) return;
+    if (state.step === 2 && checkStep2Duplicates()) {
+      step2DupError.scrollIntoView({block:'center'});
+      return;
+    }
     var old = editSession.committed;
     var renames = Object.create(null);
     var groups = state.format === 'splitToss' ? activeLevelIndexes() : [-1];
@@ -6323,9 +6431,9 @@
     var isSplit = state.format === 'splitToss';
     var container = isSplit ? editSplitBlockWrap : editSingleBlock;
     var inputs = Array.from(container.querySelectorAll('.edit-row input'));
-    var hasDup = markDuplicatesAmong(inputs);
+    var hasDup = markDuplicatesAmong(inputs,editError,t('editErrDuplicate'),isSplit ? editRosterLists : null);
+    document.getElementById('editApplyBtn').disabled = hasDup;
     if (hasDup){
-      editError.textContent = t('editErrDuplicate');
       editError.classList.add('visible');
     } else {
       editError.classList.remove('visible');
@@ -6749,15 +6857,20 @@
     });
   }
 
-  editAddBtn.addEventListener('click', function(){
-    editRosterList.appendChild(buildEditRow(null));
+  function addPlayerRow(list) {
+    var container = state.format === 'splitToss' ? editSplitBlockWrap : editSingleBlock;
+    var names = Array.from(container.querySelectorAll('.edit-row input'), input => input.value);
+    var row = buildEditRow(null);
+    var input = row.querySelector('input');
+    input.value = PlannerUI.nextName(names.concat(state.names.filter(name => !names.includes(name))), n => tf('namePlaceholder',{n}));
+    PlannerUI.selectDefault(input);
+    list.appendChild(row);
     checkEditDuplicates();
-  });
+    input.focus();
+  }
+  editAddBtn.addEventListener('click', () => addPlayerRow(editRosterList));
   LEVELS.forEach(function(lv, li){
-    document.getElementById('editAdd' + lv.cap + 'Btn').addEventListener('click', function(){
-      editRosterLists[li].appendChild(buildEditRow(null));
-      checkEditDuplicates();
-    });
+    document.getElementById('editAdd' + lv.cap + 'Btn').addEventListener('click', () => addPlayerRow(editRosterLists[li]));
   });
 
   document.getElementById('editPlayersBtn').addEventListener('click', function(){
@@ -8207,7 +8320,6 @@
     var root = document.getElementById(koc ? 'kocRoundSettings' : 'roundSettings');
     root.replaceChildren();
     var timer = roundTimer();
-    var clockHeader = root, clockFields = root;
     if (koc){
       var k = ensureKocRoster();
       addKocChoice(root,'kocVariant','kocVariant',[
@@ -8230,16 +8342,6 @@
           renderRoundRules();
         });
       }
-      var clockBox = liveElement('section','koc-clock-settings');
-      var clockCard = liveElement('div','koc-clock-card');
-      clockHeader = liveElement('header','');
-      clockFields = liveElement('div','koc-clock-fields');
-      var clockTitle = liveElement('h3','',t('timerSettingsTitle'));
-      clockTitle.id = 'kocClockSettingsTitle';
-      clockHeader.appendChild(clockTitle);
-      clockCard.append(clockHeader,clockFields);
-      clockBox.appendChild(clockCard);
-      root.appendChild(clockBox);
     } else if (state.format !== 'toss'){
       var scoring = addRoundOption(root,'Score','scoringChoice','select',
         [['points','scoringPoints'],['games','scoringGames']],function(input){
@@ -8250,27 +8352,48 @@
       scoring.value = scoreMode();
       scoring.disabled = liveHasScore();
     }
-    var clockSwitch = addRoundOption(root,'Enabled',koc ? (timer.enabled ? 'timerOn' : 'timerOff') : 'timerOption','checkbox',timer.enabled,function(input){
-      timer.enabled = input.checked;
-      if (timer.enabled) prepareRoundClock(koc ? 1 : liveCurrentRound(),true);
+    renderClockSetting(root,timer,function(enabled){
+      timer.enabled = enabled;
+      if (enabled) prepareRoundClock(koc ? 1 : liveCurrentRound(),true);
       else timer.clock = PadelRounds.changeClock(timer.clock,'pause',Date.now());
-      renderRoundSettings();
-      if (koc) document.getElementById(input.id).focus({preventScroll:true});
       paintRoundClocks();
-    },clockHeader);
-    if (koc){
-      clockSwitch.setAttribute('role','switch');
-      clockSwitch.setAttribute('aria-labelledby','kocClockSettingsTitle');
-      clockFields.inert = !timer.enabled;
+    });
+  }
+
+  function renderClockSetting(root,timer,setEnabled,team = false){
+    const box = liveElement('section','clock-setting');
+    const card = liveElement('div','clock-card');
+    const header = liveElement('header','');
+    const fields = liveElement('div','clock-fields');
+    const title = liveElement('h3','',t('timerSettingsTitle'));
+    title.id = root.id + 'Title';
+    header.appendChild(title);
+    card.append(header,fields);
+    box.appendChild(card);
+    root.appendChild(box);
+    const toggle = addRoundOption(root,'Enabled',timer.enabled ? 'timerOn' : 'timerOff','checkbox',!!timer.enabled,function(input){
+      setEnabled(input.checked);
+      sync();
+    },header);
+    toggle.setAttribute('role','switch');
+    toggle.setAttribute('aria-labelledby',title.id);
+    fields.id = root.id + 'Duration';
+    toggle.setAttribute('aria-controls',fields.id);
+    function sync(){
+      toggle.nextElementSibling.textContent = t(toggle.checked ? 'timerOn' : 'timerOff');
+      fields.hidden = !toggle.checked;
     }
-    if (koc || timer.enabled){
-      addRoundOption(root,'Play',koc ? 'timerKocPlay' : 'timerPlay','number',timer.play,function(input){
+    if (team) {
+      fields.appendChild(liveElement('span','team-clock-duration'));
+    } else {
+      addRoundOption(root,'Play','timerPlay','number',timer.play,function(input){
         if (!input.value || !input.checkValidity()) {input.value = timer.play;return;}
         timer.play = Number(input.value);
         if (!timer.clock.started) timer.clock = PadelRounds.createClock(timer.play*60);
         paintRoundClocks(true);
-      },clockFields);
+      },fields);
     }
+    sync();
   }
 
   function renderRoundRules(){
@@ -8281,7 +8404,39 @@
     details.hidden = state.step === 0;
     if (details.dataset.format !== state.format) details.open = false;
     details.dataset.format = state.format;
-    details.replaceChildren(liveElement('summary','',t(title)),liveElement('p','',t(key)));
+    details.replaceChildren(liveElement('summary','',t(title)));
+    function line(text,heading){
+      const p = liveElement('p','');
+      if (heading) p.appendChild(liveElement('strong','',heading+' · '));
+      p.append(text);
+      details.appendChild(p);
+    }
+    if (state.format === 'toss'){
+      line(t(key),t('socialToss'));
+      line(t('competitiveHint'),t('competitiveToss'));
+      return;
+    }
+    if (state.format === 'splitToss'){
+      const counts = state.step === 1 ? readLevelCounts() : state.levelCounts;
+      const levels = LEVELS.map((_,i) => i).filter(i => counts[i] > 0);
+      line(t(key));
+      for (const scored of [false,true]){
+        const labels = levels.filter(i => !!state.levelResults[i] === scored).map(i => t(LEVELS[i].labelKey));
+        if (labels.length) line(scored ? t('americanoRules') : editText('Kies zelf de telling. Je hoeft geen uitslagen in te voeren.', 'Agree on scoring together. No results to submit.'),labels.join(', ')+' · '+t(scored ? 'competitiveToss' : 'socialToss'));
+      }
+      if (!levels.some(i => state.levelResults[i])) return;
+    } else if (state.format === 'americano'){
+      line(t(key),t('competitiveToss'));
+      if (state.regroupEnabled) line(editText('Na ronde ','After round ')+state.splitRound+editText(' gaat de bovenste helft door in Goud en de onderste in Zilver. Beide groepen starten op nul.',', the top half plays in Gold and the rest in Silver. Both groups restart at zero.'));
+    } else if (state.format === 'team'){
+      const team = state.team;
+      if (!team) return;
+      line(t(key));
+      line(team.scoring === 'total' ? editText('De eigen scores tellen op voor de teamstand.', 'Your scores add up for the team standings.') :
+        editText('Winst levert 3 punten op, gelijkspel 1 en verlies 0.', 'A win earns 3 points, a draw 1 and a loss 0.'));
+      line(t(team.unit === 'games' ? 'gamesRule' : 'pointsRule'));
+      return;
+    } else line(t(key));
     if (state.format === 'koc'){
       if (state.koc.guided){
         details.appendChild(liveElement('p','',t('kocPlannerHint')));
@@ -8542,7 +8697,7 @@
     document.getElementById('kocRoundReset').hidden = !round;
     cards.replaceChildren();
     if (!round) return;
-    document.getElementById('kocSub').textContent=t('kocSub')+Object.entries(state.koc.pendingSubstitutes||{}).map(([id,name])=>' · '+kocPlayerName(id)+' → '+name).join('');
+    document.getElementById('kocSub').textContent=t('kocSubstitute')+Object.entries(state.koc.pendingSubstitutes||{}).map(([id,name])=>' · '+kocPlayerName(id)+' → '+name).join('');
     document.getElementById('kocRoundHeading').textContent = tf('kocRoundTitle',{n:round.number});
     renderKocRoundCards(cards,round,false);
     var history = document.getElementById('kocRoundHistory');
@@ -8564,7 +8719,7 @@
   document.getElementById('kocSub').onclick=()=>{
     const k=state.koc,rd=currentKocRound();
     if(!rd)return;
-    const d=PlannerUI.dialog(t('kocSub')),select=document.createElement('select');
+    const d=PlannerUI.dialog(t('kocSubstitute')),select=document.createElement('select');
     const active=rd.matches.flatMap(m=>m.teams.flat()).concat(rd.waiting);
     active.forEach(i=>select.append(new Option(kocPlayerName(i),i)));
     select.setAttribute('aria-label',editText('Speler','Player'));
@@ -8730,7 +8885,7 @@
       roundTimer().enabled=!!state.team.timer;
       prepareRoundClock(1,true);
       teamRender();
-    },scheduleAutosave);
+    },scheduleAutosave,(root,change) => renderClockSetting(root,{enabled:state.team.timer},change,true),renderRoundRules);
   }
   PadelSessions.setup({
     hosted:hostedSessions, language:()=>state.lang, poll:()=>state.signupPoll, hasDraw:()=>state.format==='koc'?!!state.koc?.assignment:state.step===3 && !!state.pools.length,

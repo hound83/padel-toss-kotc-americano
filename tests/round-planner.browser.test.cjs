@@ -222,7 +222,7 @@ test('round planner, clock, rules and scoring options work in the browser',async
   assert.equal(await choice.isChecked(),true);
   const clockToggle=desktop.getByRole('switch',{name:'Rondeklok'});
   const rosterHeading=desktop.locator('.koc-roster-tools .sub-heading');
-  const clockCard=desktop.locator('.koc-clock-card');
+  const clockCard=desktop.locator('#kocRoundSettings .clock-card');
   await clockToggle.scrollIntoViewIfNeeded();
   const off=await Promise.all([clockToggle.boundingBox(),rosterHeading.boundingBox(),clockCard.boundingBox()]);
   const clockTitle=await clockCard.getByRole('heading',{name:'Rondeklok'}).boundingBox();
@@ -230,9 +230,9 @@ test('round planner, clock, rules and scoring options work in the browser',async
   assert.ok(clockTitle.y>=off[2].y && clockTitle.y+clockTitle.height<=off[2].y+off[2].height);
   assert.ok(Math.abs(clockTitle.y+clockTitle.height/2-off[0].y-off[0].height/2)<1);
   const choiceCard=await desktop.locator('.koc-choice-card').last().boundingBox();
-  assert.ok(off[2].x>=choiceCard.x+choiceCard.width);
-  assert.equal(off[2].y,choiceCard.y);
-  assert.equal(off[2].height,choiceCard.height);
+  assert.ok(off[2].y >= choiceCard.y + choiceCard.height);
+  assert.ok(off[2].width > choiceCard.width * 1.8);
+  assert.ok(off[2].height < 64);
   await clockToggle.press('Space');
   assert.deepEqual(await Promise.all([clockToggle.boundingBox(),rosterHeading.boundingBox(),clockCard.boundingBox()]),off);
   assert.equal(await desktop.locator('#kocRoundSettingsPlay').inputValue(),'20');

@@ -175,6 +175,7 @@ test('Guided KOC substitution keeps the original scores and names in history', a
   await p.locator('#kocCourtButtons [data-courts="2"]').tap();
   await p.locator('#kocVariant-planner-title').tap();
   await p.locator('#kocRoll').tap();
+  assert.match(await p.locator('#kocSub').innerText(),/Invaller vanaf volgende ronde/);
   await p.locator('#kocSub').tap();
   const original = await p.locator('.v-dialog option').first().textContent();
   await p.locator('.v-dialog input').fill('Nora');
@@ -213,5 +214,135 @@ test('Team draw on a narrow phone supports keyboard choices, rating input and ti
   await p.locator('[data-lang=en]').tap();
   await p.locator('.v-time input[type=time]').last().fill('22:00');
   assert.equal(await p.locator('#teamSetup .v-primary').innerText(), 'Create schedule');
+  await fits(p);
+});
+
+test('Default names, typed edits, paste, duplicate locations and recovery on mobile', async (t) => {
+  const { open } = await mobile(t, 320);
+  const p = await open();
+  await p.locator('.format-btn[data-format=team]').tap();
+  const next = p.locator('#teamSetup .v-primary');
+  const fields = p.locator('.v-person input:first-child');
+  const values = () => fields.evaluateAll((els) => els.map(el => el.value));
+  assert.deepEqual(await values(), ['Speler 1','Speler 2','Speler 3','Speler 4']);
+  assert.ok(await next.isEnabled());
+  const selection = async (field) => field.evaluate(el => new Promise(resolve =>
+    requestAnimationFrame(() => resolve(el.selectionEnd - el.selectionStart))));
+  await fields.first().tap();
+  assert.equal(await selection(fields.first()), 8);
+  await p.keyboard.type('Speler 1');
+  await fields.nth(1).tap();
+  await fields.first().tap();
+  assert.equal(await selection(fields.first()), 0, 'a typed default-looking name remains editable');
+  await fields.first().fill('Mara');
+  await p.locator('.v-list > button').first().tap();
+  assert.equal(await fields.nth(2).inputValue(), 'Speler 5');
+  await fields.nth(2).tap();
+  assert.equal(await selection(fields.nth(2)), 8);
+  await p.keyboard.type('Tom');
+  assert.equal(await fields.nth(2).inputValue(), 'Tom');
+  await p.locator('.v-list > button').last().tap();
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem('padel-toss-session-v31-preview'))?.state.team.players.length === 6);
+  await p.reload();
+  await p.locator('#resumeContinue').tap();
+  await fields.last().tap();
+  assert.equal(await selection(fields.last()), 8);
+  await fields.first().tap();
+  assert.equal(await selection(fields.first()), 0);
+  await p.getByText('Namen plakken', {exact:true}).first().tap();
+  const input = p.locator('dialog[open] textarea');
+  await input.first().fill('test\ntest 2\ntest 3\nyup');
+  await input.last().fill('Werner\nBas\nTEST\ntest  2\ntest\ntestspeler');
+  await p.locator('dialog[open] .v-primary').tap();
+  assert.equal(await fields.count(), 12);
+  assert.equal(await p.locator('.v-person [aria-invalid=true]').count(), 5);
+  const links = p.locator('#teamMessage .duplicate-link');
+  assert.deepEqual(await links.allTextContents(), ['test · A3, B3, B5','test 2 · A4, B4']);
+  assert.ok(await next.isDisabled());
+  await links.first().tap();
+  assert.ok(await fields.nth(2).evaluate(el => el === document.activeElement));
+  await fields.nth(2).fill('Iris');
+  await fields.nth(8).fill('Bert');
+  await fields.nth(9).fill('Isa');
+  assert.ok(await next.isEnabled());
+  assert.equal(await p.locator('.v-person [aria-invalid=true]').count(), 0);
+  await fits(p);
+  await next.tap();
+  assert.equal(await p.locator('.v-pair').count(), 6);
+  await p.locator('#teamRoundSettingsEnabled').tap();
+  assert.match(await p.locator('.team-clock-duration').innerText(),/min/);
+  await next.tap();
+  assert.ok(await p.locator('#panel3 [data-round-clock]').first().isVisible());
+});
+
+test('Shared clock controls, compact preferences and rules reflect the selected format', async (t) => {
+  const { open } = await mobile(t, 390);
+  for (const mode of ['toss','americano','koc','team']) {
+    const p = await open();
+    await p.locator('.format-btn[data-format='+mode+']').tap();
+    const rules = p.locator('#playRules');
+    await rules.locator('summary').tap();
+    if (mode === 'team') {
+      assert.match(await rules.innerText(),/3 punten/);
+      await p.locator('#teamSetup .v-primary').tap();
+    }
+    const root = p.locator(mode === 'team' ? '#teamRoundSettings' : mode === 'koc' ? '#kocRoundSettings' : '#roundSettings');
+    const card = root.locator('.clock-card');
+    const toggle = card.getByRole('switch', {name:'Rondeklok'});
+    assert.ok((await card.boundingBox()).height < 64);
+    assert.ok((await card.boundingBox()).width >= (await root.boundingBox()).width - 2);
+    assert.ok(await card.locator('.clock-fields').isHidden());
+    await toggle.tap();
+    assert.ok(await card.locator('.clock-fields').isVisible());
+    await toggle.focus();
+    await toggle.press('Space');
+    await card.locator('.clock-fields').waitFor({state:'hidden'});
+    assert.ok(await card.locator('.clock-fields').isHidden());
+    if (mode === 'toss' || mode === 'americano') {
+      if (mode === 'toss') {
+        assert.match(await rules.innerText(),/Standaard Toss/);
+        assert.match(await rules.innerText(),/Americano \/ Toss met klassement/);
+      } else {
+        await p.locator('#roundSettingsScore').selectOption('games');
+        assert.match(await rules.innerText(),/4–3/);
+      }
+      assert.match(await rules.innerText(),/Competitieve Toss/);
+      await p.locator('#continueTo2').tap();
+    }
+    if (mode !== 'team') {
+      const extras = p.locator(mode === 'koc' ? '#kocExtras' : '#tossStartOptions');
+      await extras.locator('summary').tap();
+      assert.ok((await extras.boundingBox()).height < 700);
+      const search = extras.locator('input[type=search]');
+      const courts = extras.locator('.toss-court-fields input');
+      await courts.first().fill('2');
+      assert.equal(await extras.locator('.toss-court-fields input[aria-invalid=true]').count(), 2);
+      assert.ok(await p.locator(mode === 'koc' ? '#kocRoll' : '#generateBtn').isDisabled());
+      await courts.first().fill('1');
+      assert.ok(await p.locator(mode === 'koc' ? '#kocRoll' : '#generateBtn').isEnabled());
+      await search.fill('Speler 6');
+      const rows = extras.locator('[data-pref-name]:visible');
+      assert.equal(await rows.count(), 1);
+      await rows.locator('select').selectOption('1');
+      await search.fill('no match');
+      assert.ok(await extras.locator('.pref-empty').isVisible());
+      await search.fill('');
+      assert.equal(await rows.nth(5).locator('select').inputValue(), '1');
+      await fits(p);
+    }
+    await p.close();
+  }
+  const p = await open();
+  await p.locator('.format-btn[data-format=toss]').tap();
+  await p.locator('#severalGroups').tap();
+  await p.locator('#continueTo2').tap();
+  const rules = p.locator('#playRules');
+  await rules.locator('summary').tap();
+  assert.doesNotMatch(await rules.innerText(), /21–17/);
+  await p.locator('#beginnerResultsToggle').check();
+  assert.match(await rules.innerText(), /Zilver · Competitieve Toss/);
+  assert.match(await rules.innerText(), /Goud · Standaard Toss/);
+  await p.locator('[data-lang=en]').tap();
+  assert.match(await rules.innerText(), /Silver · Competitive Toss/);
   await fits(p);
 });
