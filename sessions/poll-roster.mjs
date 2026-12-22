@@ -9,7 +9,7 @@ export function validPlayDate(value,now=Infinity){
     Date.parse(value)<=now+370*86400000;
 }
 export function settings(input){
-  if(!input || !['toss','koc','americano','splitToss'].includes(input.format) ||
+  if(!input || !['toss','koc','americano','splitToss','team'].includes(input.format) ||
     !Number.isInteger(input.courts) || input.courts<2 || input.courts>12 ||
     !Number.isInteger(input.capacity) || input.capacity<4 || input.capacity>96 ||
     !validPlayDate(input.date) ||

@@ -21,14 +21,18 @@ window.ScheduleDocument = (function(){
     return result;
   }
 
-  function layout(title, rounds){
+  function layout(title, rounds, url){
     const pages = [];
     let page, y;
     function nextPage(){
       page = []; pages.push(page);
       y = margin;
       page.push({x:margin,y:y+16,size:17,bold:true,text:title});
-      y += 42;
+      if(url){
+        page.code=PlannerUI.qr(url);
+        page.push({x:margin,y:y+38,size:11,bold:false,text:url});
+      }
+      y += url?82:42;
     }
     nextPage();
     for (const round of rounds){
@@ -69,6 +73,11 @@ window.ScheduleDocument = (function(){
         const text=document.createElementNS(svgNS,'text');
         for(const [key,value] of Object.entries({x:item.x,y:item.y,'font-size':item.size,'font-weight':item.bold?'bold':'normal','font-family':'Arial, sans-serif',fill:'#213950'})) text.setAttribute(key,value);
         text.textContent=item.text; svg.appendChild(text);
+      }
+      if(items.code){
+        const code=PlannerUI.svg(items.code);
+        for(const [key,value] of Object.entries({x:width-margin-78,y:margin-5,width:78,height:78}))code.setAttribute(key,value);
+        code.removeAttribute('class');svg.append(code);
       }
       return svg;
     }));
@@ -116,6 +125,12 @@ window.ScheduleDocument = (function(){
           const unicode=item.text.split('').map(c=>c.charCodeAt(0).toString(16).padStart(4,'0')).join('');
           stream+='/Span << /ActualText <FEFF'+unicode+'> >> BDC q '+img.w+' 0 0 '+img.h+' '+(item.x-1)+' '+(height-item.y+item.size*1.2-img.h)+' cm /I'+img.id+' Do Q EMC\n';
         }
+      }
+      if(items.code){
+        const unit=78/items.code.size;
+        stream+='q 0 g '+unit+' 0 0 '+unit+' '+(width-margin-78)+' '+(height-margin-73)+' cm\n';
+        for(const [x,y,w] of items.code.runs)stream+=x+' '+(items.code.size-1-y)+' '+w+' 1 re\n';
+        stream+='f Q\n';
       }
       const content=object('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
       return object('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+width+' '+height+'] /Resources << /Font << /R '+normal+' 0 R /B '+bold+' 0 R >> /XObject << '+images.map(id=>'/I'+id+' '+id+' 0 R').join(' ')+' >> >> /Contents '+content+' 0 R >>');

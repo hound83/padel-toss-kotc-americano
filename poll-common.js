@@ -1,6 +1,6 @@
 /* Shared links, mode artwork and short-lived organizer access. */
 window.TossPoll=(()=>{
-  const modes={toss:['Toss','Toss','toss'],koc:['King of the Court','King of the Court','koc'],americano:['Americano','Americano','americano'],splitToss:['Gesplitste Toss','Split Toss','split']};
+  const modes={team:['Teamtoernooi','Team tournament','team'],toss:['Toss','Toss','toss'],koc:['King of the Court','King of the Court','koc'],americano:['Americano','Americano','americano'],splitToss:['Gesplitste Toss','Split Toss','split']};
   function art(mode,en=false){
     const file=modes[mode]?.[2];
     return file?'./assets/mode-'+file+(file==='split' && en?'-en':'')+'.svg':'./icon.svg';

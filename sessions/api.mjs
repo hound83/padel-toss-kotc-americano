@@ -2,6 +2,7 @@ import {expireAccounts} from './poll-accounts.mjs';
 import {centralLogin,organizerApi} from './organizer.mjs';
 import {pollApi,pollCleanup} from './polls.mjs';
 import {myPollsApi} from './poll-organizers.mjs';
+import Tournament from '../tournament.js';
 import createRanking from '../ranking.js';
 import {creatorName,validPlayDate} from './poll-roster.mjs';
 
@@ -22,11 +23,12 @@ const json = (body, status = 200) => Response.json(body, {status, headers:{
 
 function validDocument(doc){
   const state=doc?.state, view=doc?.view;
-  if(!['toss','splitToss','americano','koc'].includes(state?.format) ||
+  if(!['toss','splitToss','americano','team','koc'].includes(state?.format) ||
      !Array.isArray(view?.rounds) || !Array.isArray(view.boards) || !view.playerIds ||
      typeof view.playerIds!=='object' || Object.keys(view.playerIds).length>256 ||
      !view.rounds.length || view.rounds.length>1000 || view.boards.length>8 ||
      (state.format==='koc' ? !state.koc : !Array.isArray(state.pools) || state.pools.length>8))fail(422,'document');
+  if(state.format==='team' && !Tournament.valid(state))fail(422,'document');
   if(state.format!=='koc'){
     if(!Array.isArray(state.activeRoster) || !Array.isArray(state.activeRosterLevels) || !state.scores || !state.laterAdditions)fail(422,'document');
     for(const pool of state.pools){
@@ -71,11 +73,12 @@ function applyScore(doc, entry, link){
     if(entry.score[0]===entry.score[1])fail(422,'tie');
     match.score=[...entry.score];delete match.entryTicket;delete match.entryLineup;
   }else{
-    if(!['americano','splitToss'].includes(state.format))fail(403,'readonly');
+    if(!['americano','splitToss','team'].includes(state.format))fail(403,'readonly');
     const pool=state.pools.find(p=>p.resultsEnabled && p.rounds.some(rd=>rd.round===round.n &&
       rd.courts.some(c=>c.entryTicket===entry.ticket && [p.id,c.courtIndex,rd.round].join('-')===entry.slot)));
     const prior=state.scores[entry.slot];
     if(!pool || (state.splitDone && pool.id==='main') || (prior && [prior.t1,prior.t2].some(Number.isInteger)))fail(409,'changed');
+    if(state.format==='team' && pool.rounds.find(rd=>rd.round===round.n).final && entry.score[0]===entry.score[1])fail(422,'tie');
     const match=pool.rounds.find(rd=>rd.round===round.n).courts.find(c=>c.entryTicket===entry.ticket);
     delete match.entryTicket;delete match.entryLineup;
     state.scores[entry.slot]={t1:entry.score[0],t2:entry.score[1]};
@@ -83,12 +86,17 @@ function applyScore(doc, entry, link){
       const i=['beginner','ervaren','gevorderd'].indexOf(id);
       return i<0?state.activeRoster:state.activeRosterLevels[i];
     });
-    for(const board of view.boards){
+    if(state.format==='team')view.boards=[Tournament.board(state)];
+    else for(const board of view.boards){
       const {totals,h2h}=rank.computeTotals(board.poolId);
       board.rows=rank.rankPlayers(totals,h2h).map(p=>[p.rank,p.name,p.adjPoints]);
     }
   }
   row.score=[...entry.score];delete row.ticket;
+  if(state.live?.mode==='auto' && ['team','americano','splitToss'].includes(state.format) && state.pools.every(p=>p.resultsEnabled)){
+    const current=view.rounds.find(rd=>rd.rows.some(row=>row.slot && !row.score?.every(Number.isInteger)));
+    view.currentRound=Math.max(view.currentRound||1,current?.n||view.rounds.at(-1).n);
+  }
 }
 async function requestJson(request){
   if(!request.headers.get('content-type')?.startsWith('application/json'))fail(415,'json');

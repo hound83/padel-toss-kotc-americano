@@ -114,7 +114,7 @@ test('Toss times and court numbers appear in schedule, print and presentation an
   assert.equal(await page.locator('#roundsCol .round-time').count(),0);
   await page.locator('#mastheadBack').click();
   await page.locator('#confirmYesBtn').click();
-  await page.locator('.format-btn[data-format=splitToss]').click();
+  await page.locator('.format-btn[data-format=toss]').click();await page.locator('#severalGroups').click();
   await page.locator('#continueTo2').click();
   const first=page.locator('#namesSplitBlock .name-field input:visible').first();
   await first.fill('Micheal');
