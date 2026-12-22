@@ -391,3 +391,83 @@ test('The shortest schedule for 96 players on 12 courts fits on a narrow phone a
   assert.equal(ids.length,48);
   assert.equal(new Set(ids).size,48);
 });
+
+test('Pair links and court settings stay compact across screen sizes, languages and filters', async (t) => {
+  const { open } = await mobile(t, 1280);
+  for (const mode of ['toss', 'americano', 'koc']) {
+    const p = await open();
+    const koc = mode === 'koc';
+    await p.locator('.format-btn[data-format=' + mode + ']').tap();
+    if (!koc) {
+      await p.locator('#panel1 [data-courts="4"]').tap();
+      await p.locator('#continueTo2').tap();
+    }
+    const roster = p.locator(koc ? '#kocRoster' : '#namesGrid');
+    const slots = roster.locator('[data-slot]:visible');
+    assert.ok(await slots.count() >= 16);
+    assert.equal(await roster.locator('.duo-link:visible').count(), (await slots.count()) / 2);
+    assert.equal(await slots.nth(1).locator('.duo-link').count(), 0);
+    const panel = p.locator(koc ? '#kocExtras' : '#tossStartOptions');
+    await panel.locator('summary').tap();
+    const courts = panel.locator('.toss-court-fields input');
+    assert.equal(await courts.count(), 4);
+    await courts.first().fill('Centercourt Noord');
+    const rows = panel.locator('[data-pref-name]:visible');
+    const headings = panel.locator('.pref-head:visible');
+    const search = panel.locator('input[type=search]');
+    for (const lang of ['nl', 'en']) {
+      if (lang === 'en') await p.locator('[data-lang=en]').tap();
+      assert.equal(await courts.first().inputValue(), 'Centercourt Noord');
+      const width = (await courts.first().boundingBox()).width;
+      assert.ok(width >= 160);
+      if (!koc) {
+        for (const id of ['tossStartTime', 'tossRoundMinutes', 'bookingEnd'])
+          assert.ok((await p.locator('#' + id).boundingBox()).width < width);
+      }
+      assert.equal(await headings.count(), 2);
+      const positions = await rows.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+      assert.equal(new Set(positions).size, Math.ceil(positions.length / 2));
+      await search.fill('1');
+      assert.ok((await rows.nth(1).boundingBox()).x > (await rows.first().boundingBox()).x);
+      await search.fill('');
+    }
+    await rows.nth(1).locator('select').selectOption('1');
+    for (const width of [960, 768, 390, 320]) {
+      await p.setViewportSize({ width, height: 844 });
+      assert.equal(await headings.count(), width >= 960 ? 2 : 1);
+      assert.equal(await rows.nth(1).locator('select').inputValue(), '1');
+      assert.ok(await panel.locator('.toss-start-grid').evaluate((grid) => grid.scrollWidth <= grid.clientWidth));
+      await fits(p);
+    }
+    await p.close();
+  }
+});
+
+test('Fixed pairs retain separate court names through count changes and prevent duplicate names', async (t) => {
+  const { open } = await mobile(t, 320);
+  const p = await open();
+  await p.locator('.format-btn[data-format=team]').tap();
+  const next = p.locator('#teamSetup .v-primary');
+  await next.tap();
+  await p.locator('.v-advanced summary').tap();
+  const count = p.locator('.v-time input[type=number]');
+  const names = p.locator('.v-settings .toss-court-fields input');
+  assert.equal(await names.count(), 4);
+  await names.first().fill('Centercourt, Noord');
+  await names.last().fill('Centercourt, Zuid');
+  await count.fill('2');
+  assert.equal(await names.count(), 2);
+  await count.fill('12');
+  assert.equal(await names.count(), 12);
+  assert.equal(await names.nth(3).inputValue(), 'Centercourt, Zuid');
+  await names.last().fill(' centercourt, noord ');
+  assert.equal(await p.locator('.v-settings input[aria-invalid=true]').count(), 2);
+  assert.ok(await next.isDisabled());
+  await names.last().fill('');
+  assert.ok(await next.isDisabled());
+  await names.last().fill('12');
+  await fits(p);
+  await count.fill('2');
+  await next.tap();
+  assert.match(await p.locator('#roundsCol').innerText(), /Centercourt, Noord/);
+});

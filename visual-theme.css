@@ -170,7 +170,10 @@ body .v-partner:is(.v-hover,[aria-pressed=true]){color:white;background:var(--v-
 .v-partner[aria-pressed=true] svg{color:var(--v-lime)}
 body .v-lock{color:var(--v-muted)}
 body .v-lock[aria-pressed=true]{color:var(--v-green);background:#e4f2ee}
-.v-time{grid-template-columns:.75fr 1fr 1fr}
+.v-time{grid-template-columns:min(21%,84px) repeat(2,minmax(0,138px))}
+.v-rounds{display:grid;grid-template-columns:repeat(2,minmax(0,138px));gap:9px;align-items:end}
+.v-settings .toss-court-numbers legend{font:inherit;font-size:13px;font-weight:630;letter-spacing:0;text-transform:none;color:var(--v-muted)}
+.v-settings .toss-court-fields input{min-width:0;width:100%;border:1px solid var(--v-edge);border-radius:8px;padding:6px 8px;min-height:39px;font-size:16px;color:var(--v-ink)}
 .v-field{font-size:13px;font-weight:630;line-height:1.45;gap:4px;color:var(--v-muted)}
 .v-field :is(input,textarea){font-size:16px;width:100%}
 .v-advanced summary{padding:10px 12px;font-size:14px;color:var(--v-muted);font-weight:650;cursor:pointer}
@@ -210,7 +213,7 @@ body .panel:not(.mode-home){padding:14px}
 body .name-field.player-card input{padding-left:28px}
 body .name-field .plan-grip{width:27px}
 }
-@media(max-width:370px){.v-list{padding:0 6px}.v-pair{gap:1px}.v-time{gap:5px}.v-time input{padding:8px 3px}.v-title{font-size:20px}.v-list .v-button{font-size:13px}.v-person input{padding:2px}}
+@media(max-width:370px){.v-list{padding:0 6px}.v-pair{gap:1px}.v-time{gap:5px}body .v-time .v-field input{padding:8px 3px}.v-title{font-size:20px}.v-list .v-button{font-size:13px}.v-person input{padding:2px}}
 
 
 .v-advanced summary{list-style:none}
@@ -237,10 +240,6 @@ body .v-flex{gap:4px}
 .ts-dropdown .option.active{background:#e2eff9}
 .ts-dropdown .selected{font-weight:bold}
 
-/* Pair the two fields in each row. Extra links across rows are opt-in. */
-#panel2 :is(#namesSingleBlock,#namesSplitBlock):not(.all-links) .name-field:nth-child(even)>.duo-link[aria-pressed=false]{display:none}
-#panel2 .all-links .names-grid{--link-y:24px}
-#panel2 .all-links .name-field>.wrap-link{top:calc(100% + 12px)}
 #panel2 .name-field.linked input{background:#e5f3ed;border-color:#759e8a}
 #panel2 .settings-row{padding:10px 12px;gap:8px;margin:6px 0 12px}
 #panel2 .settings-row .field-group:not(.collapsed):not(#regroupField){display:flex;align-items:center;justify-content:space-between;gap:4px}
@@ -248,7 +247,7 @@ body .v-flex{gap:4px}
 #regroupField>label,#regroupField:not(:has(:checked)) .hint{display:none}
 #panel2 .toggle-row{gap:8px;align-items:center;margin:0}
 #panel2 .panel-sub,#panel2 .card-help{font-size:14px;line-height:1.4;margin-bottom:12px}
-#rosterCardHelp .v-button{display:inline;padding:0 4px;min-height:26px;font-size:13px}
+
 #panel2 .actions-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
 #panel2 .actions-row .btn{width:auto;min-width:0;font-size:14px;padding:10px 12px}
 #panel2 #generateBtn{flex:1}
@@ -285,8 +284,9 @@ body button.v-partner[aria-pressed=true]:is(:hover,:enabled){background:var(--v-
 .v-info.v-warning{max-height:min(24vh,140px);overflow:auto;overflow-wrap:anywhere}
 body button.duplicate-link{display:inline-block;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:5px 6px;min-height:34px;max-width:100%;overflow-wrap:anywhere;cursor:pointer}
 
-.toss-plan-fields input[aria-invalid=true],.edit-row input.dup-name-input{border-color:var(--coral);background-color:#fdf1f0}
+.v-settings .toss-court-fields input[aria-invalid=true],.toss-plan-fields input[aria-invalid=true],.edit-row input.dup-name-input{border-color:var(--coral);background-color:#fdf1f0}
 body .toss-start-grid select{padding:5px 26px 5px 8px;min-height:38px}
+@media(min-width:960px) and (pointer:fine){body .toss-start-grid select{min-height:34px;padding-block:3px}}
 @media(max-width:560px){
   body .toss-start-grid select{padding-inline:4px 16px;background-position:right 3px center;background-size:13px}
 }

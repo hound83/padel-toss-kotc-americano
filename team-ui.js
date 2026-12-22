@@ -90,13 +90,12 @@ window.TeamUI = (() => {
         plan = Tournament.plan(n, team.courts, team);
         const duration = main.querySelector('.team-clock-duration');
         if (duration) duration.textContent = t('Volgt rondeduur', 'Round length') + ' · ' + (plan.minutes > 0 ? plan.minutes : '–') + ' min';
-        const labels = Array.from({ length: Math.min(12, Math.max(0, team.courts)) }, (_, i) =>
-          (team.labels?.[i] || String(i + 1)).toLowerCase(),
-        );
-        if (new Set(labels).size !== labels.length || labels.some((x) => x.length > 40))
-          error = t('Geef elke baan een uniek nummer.', 'Each court needs a unique number.');
-        else if (!Number.isInteger(team.courts) || team.courts < 2 || team.courts > 12)
+        const invalidCourts = PlannerUI.markCourts(main.querySelector('.toss-court-fields'), info.id);
+        if (!Number.isInteger(team.courts) || team.courts < 2 || team.courts > 12)
           error = t('Kies 2–12 banen.', 'Select 2–12 courts.');
+        else if (invalidCourts)
+          error = t('Geef elke baan een unieke naam of een uniek nummer (maximaal 40 tekens).',
+            'Give each court a unique name or number (up to 40 characters).');
         else if (!(plan.available > 0))
           error = t('Controleer de begin- en eindtijd.', 'Check start and end times.');
         else if (!Number.isInteger(plan.minutes) || plan.minutes < 1 || plan.minutes > 99)
@@ -487,7 +486,6 @@ window.TeamUI = (() => {
           );
       });
       root.cleanup = () => sorters.forEach((s) => s.destroy());
-      paint();
       const inputs = el('div', 'v-time');
       for (const [key, label] of [
         ['courts', t('Banen', 'Courts')],
@@ -497,6 +495,8 @@ window.TeamUI = (() => {
         inputs.append(
           field(label, key === 'courts' ? 'number' : 'time', team[key], (v) => {
             team[key] = key === 'courts' ? Number(v) : v;
+            if (key === 'courts' && Number.isInteger(team.courts) && team.courts >= 2 && team.courts <= 12)
+              drawCourts();
             refresh();
           }),
         );
@@ -504,6 +504,26 @@ window.TeamUI = (() => {
       main.append(inputs);
       const advanced = el('details', 'v-advanced');
       advanced.append(el('summary', '', t('Extra instellingen', 'Extra settings')));
+      const courtGroup = el('fieldset', 'toss-court-numbers');
+      const courts = el('div', 'toss-court-fields');
+      courtGroup.append(el('legend', '', t('Baannamen of nummers', 'Court names or numbers')), courts);
+      team.labels ??= [];
+      function drawCourts() {
+        courts.replaceChildren();
+        for (let i = 0; i < Math.min(12, team.courts); i++) {
+          const input = el('input');
+          input.type = 'text';
+          input.maxLength = 40;
+          input.setAttribute('aria-label', t('Baan ', 'Court ') + (i + 1));
+          input.value = team.labels[i] ?? String(i + 1);
+          input.oninput = () => {
+            team.labels[i] = input.value.trim();
+            refresh();
+          };
+          courts.append(input);
+        }
+      }
+      drawCourts();
       const drawOptions = () => {
         const options = el('div', 'v-settings');
         for (const [key, label, values] of [
@@ -532,6 +552,7 @@ window.TeamUI = (() => {
             }),
           );
         }
+        const rounds = el('div', 'v-rounds');
         for (const [key, label] of [
           ['minutes', t('Minuten per ronde', 'Minutes per round')],
           ['rounds', t('Rondes', 'Rounds')],
@@ -541,19 +562,9 @@ window.TeamUI = (() => {
             refresh();
           });
           f.lastChild.placeholder = 'Auto';
-          options.append(f);
+          rounds.append(f);
         }
-        options.append(
-          field(
-            t('Baannummers, met komma’s', 'Court numbers, comma separated'),
-            'text',
-            team.labels?.join(', ') || '',
-            (v) => {
-              team.labels = v.split(',').map((x) => x.trim());
-              refresh();
-            },
-          ),
-        );
+        options.append(rounds, courtGroup);
         advanced.querySelector('.v-settings')?.remove();
         advanced.append(options);
       };
@@ -565,6 +576,7 @@ window.TeamUI = (() => {
         refresh();
       });
       main.append(settings, advanced);
+      paint();
     }
     footer.append(info, next);
     if (first) renderPlayers();

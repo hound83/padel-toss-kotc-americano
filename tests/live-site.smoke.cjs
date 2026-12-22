@@ -106,7 +106,7 @@ const assert=require('node:assert/strict');
     await tossPage.locator('#tossCourtNumber1').fill('3');
     await firstOptions.locator('[data-player="15"][data-choice="Play"]').check();
     await link.tap();
-    await tossPage.locator('#namesGrid .duo-link').nth(2).tap();
+    await tossPage.locator('#namesGrid .name-field').nth(2).locator('.duo-link').tap();
     assert.equal(await firstOptions.locator('[data-choice="Pair"]').count(),0);
     await tossPage.locator('#generateBtn').tap();
     assert.equal(await tossPage.locator('#scheduleRound1 .round-time').innerText(),'11:00\u201311:20');
