@@ -55,7 +55,31 @@ test('real browser: KOC setup, entrants, absence, language, reload and mobile la
   assert.ok(cards.every(court=>!court.includes('Indelen op baan 1')), 'incoming markers are private setup-only labels');
   const draw=page.locator('#kocResult'),firstCourt=draw.locator('.koc-court').first(),lastCourt=draw.locator('.koc-court').last();
   const top=cards[0][0],bottom=cards[3][1];
-  await firstCourt.locator('.plan-grip').first().dragTo(lastCourt.locator('li').nth(1));
+  // Keep the drop target inside the bottom scroll zone. A brief pause to aim
+  // should preserve the target, but holding the pointer there must scroll.
+  const second=lastCourt.locator('li').nth(1);
+  await second.evaluate(row=>{
+    const box=row.getBoundingClientRect();
+    window.scrollBy(0,box.y+box.height/2-innerHeight+40);
+  });
+  const dragStart=await firstCourt.locator('.plan-grip').first().boundingBox();
+  const dragEnd=await second.boundingBox();
+  const beforeScroll=await page.evaluate(()=>scrollY);
+  async function aim(){
+    await page.mouse.move(dragStart.x+dragStart.width/2,dragStart.y+dragStart.height/2);
+    await page.mouse.down();
+    await page.mouse.move(dragEnd.x+dragEnd.width/2,dragEnd.y+dragEnd.height/2);
+  }
+  await aim();
+  await page.waitForFunction(y=>scrollY>y,beforeScroll);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  assert.deepEqual(await courtNames(),cards);
+  await page.evaluate(y=>window.scrollTo(0,y),beforeScroll);
+  await aim();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await page.mouse.up();
+  assert.equal(await page.evaluate(()=>scrollY),beforeScroll);
   cards=await courtNames();
   assert.equal(cards[0][0],bottom);assert.equal(cards[3][1],top);
   const link=page.locator('#kocRoster [data-slot="2"] .duo-link');

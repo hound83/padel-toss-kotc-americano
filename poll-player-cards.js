@@ -21,10 +21,17 @@ window.TossCardDrag=function(list,{identify,locate,move,busy=()=>{}}){
     if(!drag?.moving)return;
     const edge=56,{x,y,entry,card}=drag;
     const delta=y<edge?-Math.ceil((edge-y)/3):y>innerHeight-edge?Math.ceil((y-innerHeight+edge)/3):0;
+    // A quick drop on a visible row should not scroll a neighbour under the pointer.
+    const direction=Math.sign(delta);
+    if(direction!==drag.edgeDirection){
+      drag.edgeDirection=direction;
+      drag.scrollAfter=performance.now()+240;
+    }
+    const waiting=direction!==0 && performance.now()<drag.scrollAfter;
     const before=scrollY;
-    if(delta)window.scrollBy(0,Math.max(-16,Math.min(16,delta)));
+    if(delta && !waiting)window.scrollBy(0,Math.max(-16,Math.min(16,delta)));
     highlight(locate(document.elementFromPoint(x,y),y,entry,card));
-    frame=scrollY!==before?requestAnimationFrame(track):0;
+    frame=waiting || scrollY!==before ? requestAnimationFrame(track) : 0;
   }
   function finish(save){
     if(!drag)return;
