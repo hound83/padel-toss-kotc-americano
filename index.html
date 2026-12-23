@@ -245,9 +245,7 @@
   .clock-fields:not([hidden]){padding:6px 0}
   .clock-card h3{line-height:1.3}
   .clock-setting .round-option-checkbox label{display:flex;align-items:center;min-height:36px}
-  @media(min-width:700px){
-    .clock-fields:not([hidden]){position:absolute;top:50%;right:132px;transform:translateY(-50%);padding:0}
-  }
+
   @media(max-width:540px){.koc-choice-list{grid-template-columns:1fr;}}
   .masthead:has(+ .round-rules:not([hidden])){margin-bottom:14px;padding-bottom:12px;}
   .round-rules{margin:0 0 16px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
@@ -256,64 +254,7 @@
   .round-rules p,.round-rules ol{max-inline-size:105ch;margin:7px 0;font-size:var(--fs-sm);line-height:1.5;}
   .round-rules ol{padding-inline-start:24px;}
   .round-rules > :last-child:not(summary){margin-block-end:2px;}
-  .round-clock{
-    --clock-panel:#203850;
-    --clock-face:#172a3f;
-    --clock-accent:#dff080;
-    --clock-track:#50657a;
-    --clock-diameter:clamp(148px,18vw,184px);
-    --clock-digits:clamp(30px,4vw,39px);
-    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"face heading" "face actions";
-    align-items:center;align-content:center;gap:10px clamp(16px,3vw,32px);
-    margin:0 0 12px;padding:clamp(14px,2vw,24px);border-radius:14px;background:var(--clock-panel);color:#fff;
-  }
-  .round-clock[hidden],.round-clock [hidden],#kocRoundPlan[hidden],#liveKocActions[hidden]{display:none!important;}
-  .round-clock-heading{grid-area:heading;align-self:end;}
-  .round-clock-title{display:block;font-size:var(--fs-sm);font-weight:750;}
-  .round-clock-face{
-    grid-area:face;display:grid;place-items:center;position:relative;isolation:isolate;
-    inline-size:var(--clock-diameter);aspect-ratio:1;border-radius:50%;
-    background:conic-gradient(var(--clock-accent) 0 var(--clock-remaining,100%),var(--clock-track) var(--clock-remaining,100%) 100%);
-  }
-  .round-clock-face::before{
-    content:"";position:absolute;inset:7px;border-radius:50%;background:var(--clock-face);z-index:-1;
-  }
-  .round-clock .round-clock-duration,.round-clock-reading{
-    font:750 var(--clock-digits)/1.15 var(--font-mono);font-variant-numeric:tabular-nums;
-    text-align:center;color:inherit;
-  }
-  .round-clock .round-clock-duration{inline-size:5.35ch;padding:3px 0;background:transparent;border-color:var(--clock-track);}
-  .round-clock-actions{grid-area:actions;align-self:start;display:flex;flex-wrap:wrap;gap:6px;}
-  .round-clock-actions .btn{padding:6px 10px;min-height:44px;font-size:var(--fs-sm);color:#fff;border-color:var(--clock-track);}
-  .round-clock-actions .btn:hover{background:var(--clock-face);}
-  .round-clock-actions [data-clock-action="start"]{background:var(--clock-accent);color:#203850;border-color:var(--clock-accent);}
-  .round-clock-actions [data-clock-action="start"]:hover{background:#edf8ae;}
-  .round-clock :is(button,input):focus-visible{outline:2px solid #fff;outline-offset:3px;}
-  .round-clock-expired{display:block;font-size:clamp(25px,4.5vw,44px);font-weight:850;line-height:1.15;}
-  .round-clock-ended{--clock-panel:#a32e3d;--clock-face:#731e2b;--clock-track:#f5a2aa;}
-  #livePresentation .round-clock{
-    --clock-diameter:clamp(154px,22vw,228px);
-    --clock-digits:clamp(31px,4.5vw,49px);
-  }
-  @media (max-width:540px){
-    .round-clock{
-      grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "face" "actions";
-      justify-items:center;text-align:center;
-    }
-    .round-clock-actions{justify-content:center;}
-  }
-  #panelKoc .round-clock,#livePresentation[data-format="koc"] .round-clock{
-    --clock-diameter:clamp(154px,14vw,186px);
-    --clock-digits:clamp(34px,4.4vw,56px);
-    grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"heading face" "actions face";
-    gap:6px 14px;padding:12px;margin-inline-start:auto;
-  }
-  #panelKoc .round-clock,#livePresentation[data-format="koc"] .round-clock{inline-size:min(100%,31rem);}
-  @media (max-width:540px){
-    #panelKoc .round-clock,#livePresentation[data-format="koc"] .round-clock{
-      grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "face" "actions";
-    }
-  }
+  #kocRoundPlan[hidden],#liveKocActions[hidden]{display:none!important;}
   .score-unit:empty{display:none;}
 
   .score-unit{margin:0 0 8px;font-size:var(--fs-sm);color:var(--ink-soft);}
@@ -1399,6 +1340,7 @@
   }
 </style>
 <link rel="stylesheet" href="./visual-theme.css">
+<link rel="stylesheet" href="./court-clock.css">
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
@@ -1873,7 +1815,7 @@
     <div class="share-footer"><button id="shareEnd" class="btn btn-ghost" type="button" data-i18n="endShare" hidden></button><button id="shareClose" class="btn btn-ghost" type="button" data-i18n="closeShare"></button></div>
   </dialog>
   <footer class="app-footer">
-    <span id="appVersion">v4.0.0</span>
+    <span id="appVersion">v4.1.0</span>
     <details><summary data-i18n="whatsNew">Wat is nieuw?</summary>
       <ul>
         <li data-i18n="changeV4"></li>
@@ -2005,6 +1947,8 @@
 <script src="./schedule-document.js"></script>
 <script src="./poll-player-cards.js"></script>
 <script src="./round-planner.js"></script>
+<script src="./vendor/howler.core.min.js"></script>
+<script src="./court-clock.js"></script>
 <script src="./ranking.js"></script>
 <script src="./poll-common.js"></script>
 <script src="./session-admin.js"></script>
@@ -2084,18 +2028,7 @@
       timerSettingsTitle: "Rondeklok",
       timerOn: "Aan",
       timerOff: "Uit",
-      timerPlay: "Speeltijd (minuten)",
-      timerHeading: "Rondeklok · ronde {n}",
-      timerDuration: "Tijd (mm:ss)",
-      timerStart: "Start",
-      timerPause: "Pauze",
-      timerResume: "Hervat",
-      timerReset: "Reset",
-      timerMinus: "−1 min",
-      timerPlus: "+1 min",
-      timerNext: "Klok klaarzetten voor volgende ronde",
-      timerExpired: "Tijd om",
-      timerInvalid: "Gebruik mm:ss, bijvoorbeeld 08:30.",
+      timerPlay: "Rondeduur (min)",
       qualityRest: "Langste opeenvolgende rustbeurten",
       qualityPairs: "Duo’s die vaker samen spelen",
       qualityNone: "Geen",
@@ -2441,18 +2374,7 @@
       timerSettingsTitle: "Round clock",
       timerOn: "On",
       timerOff: "Off",
-      timerPlay: "Playing time (minutes)",
-      timerHeading: "Round clock · round {n}",
-      timerDuration: "Time (mm:ss)",
-      timerStart: "Start",
-      timerPause: "Pause",
-      timerResume: "Resume",
-      timerReset: "Reset",
-      timerMinus: "−1 min",
-      timerPlus: "+1 min",
-      timerNext: "Prepare clock for next round",
-      timerExpired: "Time up",
-      timerInvalid: "Use mm:ss, for example 08:30.",
+      timerPlay: "Round (min)",
       qualityRest: "Longest consecutive breaks",
       qualityPairs: "Repeated partnerships",
       qualityNone: "None",
@@ -4751,7 +4673,7 @@
     if (!state.tossPlan || typeof state.tossPlan !== 'object' || Array.isArray(state.tossPlan)) state.tossPlan = {};
     var plan = state.tossPlan;
     if (plan.startTime === undefined) plan.startTime = '';
-    if (plan.roundMinutes === undefined) plan.roundMinutes = 20;
+    if (plan.roundMinutes === undefined) plan.roundMinutes = state.roundTimer?.play || 20;
     if (!Array.isArray(plan.courtNumbers)) plan.courtNumbers = [];
     for (var index = 0; index < courtCount; index++){
       if (plan.courtNumbers[index] === undefined){
@@ -4845,6 +4767,7 @@
     checkTime();
     var duration = field('tossRoundMinutes',t('tossRoundMinutes'),'number',plan.roundMinutes,function(input){
       plan.roundMinutes = input.value === '' ? null : Number(input.value);
+      syncRoundMinutes(plan.roundMinutes);
     });
     duration.min = '1';
     duration.max = '240';
@@ -4857,6 +4780,7 @@
       const minutes=Math.floor(span/(Number(roundsInput.value)||7));
       if(minutes>0 && minutes<=240){
         duration.value=plan.roundMinutes=minutes;
+        syncRoundMinutes(minutes);
         validateTossStart();
       }
     }
@@ -5303,7 +5227,7 @@
   }
   function scheduleDetails(){
     var plan = tossSessionSettings(), clock = roundTimer();
-    return JSON.stringify([state.names,state.levelNames,plan.startTime,plan.endTime,plan.roundMinutes,
+    return JSON.stringify([state.names,state.levelNames,plan.startTime,plan.endTime,plan.roundMinutes,clock.auto,clock.gap,
       plan.courtNumbers.slice(0,state.courts).map(String),scoreMode(),clock.enabled,clock.play]);
   }
   function editKind(){
@@ -5375,7 +5299,6 @@
   function runGenerate(){
     if (!validateTossStart()) return;
     editSession = null;
-    prepareRoundClock(1,true);
     if (state.format === 'splitToss'){
       var rosters = activeLevelIndexes().map(function(levelIdx){
         var lv = LEVELS[levelIdx];
@@ -5397,6 +5320,7 @@
       });
       buildSchedule(trimmed);
     }
+    prepareRoundClock(1,true);
     goToStep(3);
   }
 
@@ -7287,7 +7211,12 @@
       state.koc.roundTimer = state.roundTimer;
       delete state.roundTimer;
     }
-    roundTimer();
+    const restoredTimer=roundTimer();
+    if (state.format!=='koc' && state.tossPlan?.roundMinutes){
+      const defaultClock=!restoredTimer.clock.started && restoredTimer.clock.initial===restoredTimer.play*60;
+      restoredTimer.play=state.tossPlan.roundMinutes;
+      if(defaultClock)restoredTimer.clock=PadelRounds.slotClock(restoredTimer,restoredTimer.round<clockLimit());
+    }
     presetCountsAutomatic = false;
     resetBulkNameTools();
     if (state.lang !== 'en') state.lang = 'nl';
@@ -8230,7 +8159,7 @@
   }
 
 
-  // ---------- Play rules, scoring and manual clocks ----------
+  // ---------- Play rules, scoring and round clocks ----------
   function scoreMode(){
     return state.format !== 'koc' && state.scoreMode === 'games' ? 'games' : 'points';
   }
@@ -8239,8 +8168,8 @@
     var isKoc = state.format === 'koc';
     var owner = isKoc ? state.koc : state;
     var saved = owner.roundTimer;
-    var play = isKoc ? 20 : 12;
-    if (!saved || !saved.clock || !Number.isInteger(saved.play) || saved.play < 1 || saved.play > 99 ||
+    var play = !isKoc && Number.isInteger(state.tossPlan?.roundMinutes) ? state.tossPlan.roundMinutes : 20;
+    if (!saved || !saved.clock || !Number.isInteger(saved.play) || saved.play < 1 || saved.play > 240 ||
         !Number.isInteger(saved.round) || saved.round < 1 ||
         !Number.isInteger(saved.clock.initial) || saved.clock.initial < 1 ||
         !Number.isFinite(saved.clock.remaining) || saved.clock.remaining < 0 ||
@@ -8252,14 +8181,10 @@
     if (timer.phase === 'change') timer.clock = PadelRounds.createClock(timer.play*60);
     delete timer.phase;
     delete timer.change;
+    if (!Number.isInteger(timer.gap) || timer.gap<0 || timer.gap>600) timer.gap=0;
+    timer.auto=timer.auto===true;
+    timer.interval=timer.interval===true;
     return timer;
-  }
-
-  function toolButton(key, action){
-    var button = liveElement('button','btn btn-ghost',t(key));
-    button.type = 'button';
-    if (action) button.dataset.clockAction = action;
-    return button;
   }
 
   function addRoundOption(root, name, key, type, value, onChange, container){
@@ -8364,10 +8289,20 @@
     }
     renderClockSetting(root,timer,function(enabled){
       timer.enabled = enabled;
-      if (enabled) prepareRoundClock(koc ? 1 : liveCurrentRound(),true);
-      else timer.clock = PadelRounds.changeClock(timer.clock,'pause',Date.now());
+      if (enabled) prepareRoundClock(koc ? (currentKocRound()?.number || 1) : liveCurrentRound(),true);
+      else timer.clock = PadelRounds.changeClock(timer.clock,'pause',CourtClock.now());
       paintRoundClocks();
     });
+  }
+
+  function syncRoundMinutes(minutes){
+    if (!Number.isInteger(minutes) || minutes<1 || minutes>240 || state.format==='koc') return;
+    const timer=roundTimer();
+    timer.play=minutes;
+    if (!timer.clock.started) timer.clock=PadelRounds.slotClock(timer,true);
+    const input=document.getElementById('roundSettingsPlay');
+    if(input) input.value=minutes;
+    paintRoundClocks(true);
   }
 
   function renderClockSetting(root,timer,setEnabled,team = false){
@@ -8396,13 +8331,24 @@
     if (team) {
       fields.appendChild(liveElement('span','team-clock-duration'));
     } else {
-      addRoundOption(root,'Play','timerPlay','number',timer.play,function(input){
+      const minutes=addRoundOption(root,'Play','timerPlay','number',timer.play,function(input){
         if (!input.value || !input.checkValidity()) {input.value = timer.play;return;}
         timer.play = Number(input.value);
-        if (!timer.clock.started) timer.clock = PadelRounds.createClock(timer.play*60);
+        if(state.format!=='koc'){
+          tossSessionSettings().roundMinutes=timer.play;
+          const scheduleInput=document.getElementById('tossRoundMinutes');
+          if(scheduleInput) scheduleInput.value=timer.play;
+        }
+        if (!timer.clock.started) timer.clock = PadelRounds.slotClock(timer,true);
         paintRoundClocks(true);
       },fields);
+      minutes.max=240;
     }
+    CourtClock.settings(fields,team?state.team:timer,state.lang==='en',()=>{
+      if(!team && !timer.clock.started) timer.clock=PadelRounds.slotClock(timer,true);
+      paintRoundClocks(true);
+      scheduleAutosave();
+    });
     sync();
   }
 
@@ -8463,112 +8409,74 @@
     }
   }
 
-  function clockText(seconds){
-    return String(Math.floor(seconds/60)).padStart(2,'0') + ':' + String(seconds%60).padStart(2,'0');
+  function clockLimit(){
+    return state.format==='koc' ? 0 : liveMaxRound();
   }
-
   function prepareRoundClock(round,force){
-    var timer = roundTimer();
-    if (!timer.enabled || !Number.isInteger(round) || round < 1) return;
-    var running = timer.clock.deadline !== null && PadelRounds.remainingMillis(timer.clock,Date.now()) > 0;
-    if (!force && (timer.round === round || running)) return;
-    timer.round = round;
-    timer.clock = PadelRounds.createClock(timer.play*60);
+    const timer=roundTimer();
+    if (!timer.enabled || !Number.isInteger(round) || round<1) return;
+    if (!force && (timer.round===round || (timer.clock.started && PadelRounds.remainingMillis(timer.clock,CourtClock.now())>0))) return;
+    timer.round=round;
+    timer.interval=false;
+    timer.clock=PadelRounds.slotClock(timer,state.format==='koc' || round<clockLimit());
     paintRoundClocks(true);
   }
 
   function clockTargetRound(){
-    if (state.format === 'koc'){
-      var round = currentKocRound();
-      return round ? round.number : roundTimer().round+1;
-    }
-    var controls = document.getElementById(document.body.classList.contains('presentation-mode') ? 'liveRoundTools' : 'scheduleRoundTools');
-    return Number(controls.dataset.round) || 1;
+    const timer=roundTimer();
+    if (state.format==='koc') return currentKocRound()?.number || timer.round+1;
+    return Math.max(liveCurrentRound(),Math.min(clockLimit(),timer.round+1));
   }
 
-  function buildClockView(root){
-    var title = liveElement('strong','round-clock-title');
-    var reading = liveElement('output','round-clock-reading');
-    reading.setAttribute('aria-live','off');
-    var duration = liveElement('input','round-clock-duration');
-    duration.type = 'text';
-    duration.placeholder = 'mm:ss';
-    duration.maxLength = 5;
-    duration.setAttribute('aria-label',t('timerDuration'));
-    function setDuration(){
-      var match = duration.value.trim().match(/^(\d{1,2}):([0-5]\d)$/);
-      var seconds = match && Number(match[1])*60 + Number(match[2]);
-      if (!seconds) {duration.setCustomValidity(t('timerInvalid'));return false;}
-      duration.setCustomValidity('');
-      var timer = roundTimer();
-      timer.clock = PadelRounds.changeClock(timer.clock,'set',Date.now(),seconds);
-      return true;
-    }
-    duration.addEventListener('input',function(){duration.setCustomValidity('');});
-    duration.addEventListener('change',function(){if (setDuration()) {paintRoundClocks(true);scheduleAutosave();}});
-    var actions = liveElement('div','round-clock-actions');
-    var controls = {start:'timerStart',pause:'timerPause',minus:'timerMinus',plus:'timerPlus',
-      reset:'timerReset',next:'timerNext'};
-    Object.keys(controls).forEach(function(action){actions.appendChild(toolButton(controls[action],action));});
-    var alert = liveElement('span','round-clock-expired');
-    alert.setAttribute('role','status');
-    var face = liveElement('div','round-clock-face');
-    face.append(reading,duration);
-    var heading = liveElement('div','round-clock-heading');
-    heading.append(title,alert);
-    root.replaceChildren(heading,face,actions);
-    root.dataset.clockLang = state.lang;
-    actions.addEventListener('click',function(event){
-      var action = event.target.dataset.clockAction;
-      if (!action) return;
-      var timer = roundTimer();
-      if (action === 'next'){prepareRoundClock(clockTargetRound(),true);}
-      else if (action === 'plus' || action === 'minus'){
-        timer.clock = PadelRounds.changeClock(timer.clock,'adjust',Date.now(),action === 'plus' ? 60 : -60);
-      } else {
-        if (action === 'start' && !timer.clock.started && !setDuration()) {duration.reportValidity();return;}
-        timer.clock = PadelRounds.changeClock(timer.clock,action,Date.now());
-      }
-      paintRoundClocks(true);
-      scheduleAutosave();
-    });
+  function showClockRound(round){
+    if(state.format==='koc') return;
+    const live=ensureLiveState();
+    live.round=round;live.mode='manual';
+    updateRoundControls(document.getElementById('scheduleRoundTools'),round);
+    if(document.body.classList.contains('presentation-mode'))renderLivePresentation();
   }
 
-  function paintRoundClocks(syncDuration){
-    var timer = roundTimer(), clock = timer.clock;
-    var remaining = PadelRounds.remainingMillis(clock,Date.now());
-    var running = clock.deadline !== null && remaining > 0;
-    document.querySelectorAll('[data-round-clock]').forEach(function(root){
-      var available = state.format === 'koc' ? !!state.koc.assignment : state.pools.length > 0;
-      root.hidden = !timer.enabled || !available;
-      if (root.hidden) return;
-      if (root.dataset.clockLang !== state.lang) {buildClockView(root);syncDuration = true;}
-      var title = root.querySelector('.round-clock-title');
-      var heading = tf('timerHeading',{n:timer.round});
-      if (title.textContent !== heading) title.textContent = heading;
-      var reading = root.querySelector('.round-clock-reading');
-      var text = clockText(Math.ceil(remaining/1000));
-      if (reading.textContent !== text) reading.textContent = text;
-      reading.hidden = !clock.started;
-      var input = root.querySelector('.round-clock-duration');
-      input.hidden = clock.started;
-      if (syncDuration) {input.value = clockText(clock.initial);input.setCustomValidity('');}
-      var status = root.querySelector('.round-clock-expired');
-      var expired = clock.started && remaining === 0;
-      var progress = Math.min(1,remaining/(clock.initial*1000));
-      root.style.setProperty('--clock-remaining', (progress*100).toFixed(3)+'%');
-      root.classList.toggle('round-clock-ended',expired);
-      var message = expired ? t('timerExpired') : '';
-      if (status.textContent !== message) status.textContent = message;
-      var target = clockTargetRound();
-      var visibility = {start:!running && remaining>0,pause:running,minus:clock.started && remaining>0,
-        plus:clock.started,reset:clock.started && !running,next:!running && target>timer.round};
-      root.querySelectorAll('[data-clock-action]').forEach(function(button){
-        var action = button.dataset.clockAction;
-        button.hidden = !visibility[action];
-        if (action === 'start') button.textContent = t(clock.started ? 'timerResume' : 'timerStart');
-      });
-    });
+  function clockAction(action,seconds){
+    const timer=roundTimer();
+    if(!timer.enabled || PadelSessions.closed?.())return;
+    if(action==='next'){
+      const round=clockTargetRound();
+      prepareRoundClock(round,true);
+      showClockRound(round);
+    }else{
+      const adjust=action==='plus'||action==='minus';
+      timer.clock=PadelRounds.changeClock(timer.clock,adjust?'adjust':action,CourtClock.now(),
+        adjust?(action==='plus'?60:-60):seconds);
+    }
+    paintRoundClocks(true);
+    writeAutosave();
+  }
+
+  // The spectator payload contains timing only. Audio and screen preferences
+  // are local, controls and schedule mutations stay with the organizer.
+  function clockSnapshot(timer){
+    const {initial,remaining,deadline,started}=timer.clock;
+    return {enabled:true,round:timer.round,play:timer.play,interval:timer.interval,gap:timer.gap,
+      auto:timer.auto,limit:clockLimit(),guided:!!(state.format==='koc'&&state.koc.guided),
+      clock:{initial,remaining,deadline,started}};
+  }
+  function paintRoundClocks(syncDuration=false){
+    const timer=roundTimer();
+    const available=state.format==='koc'?!!state.koc.assignment:state.pools.length>0;
+    const roots=document.querySelectorAll('[data-round-clock]');
+    if(!timer.enabled || !available || PadelSessions.closed?.()){
+      CourtClock.render(roots,null);return;
+    }
+    const limit=clockLimit(),guided=state.format==='koc' && state.koc.guided;
+    const current=PadelRounds.advanceTimer(timer,CourtClock.now(),limit||Infinity,guided);
+    if(current!==timer && !editSession && !document.getElementById('resumeOverlay')?.classList.contains('visible')){
+      const moved=timer.round!==current.round;
+      Object.assign(timer,current);
+      if(moved)showClockRound(timer.round);
+      writeAutosave();
+      syncDuration=true;
+    }
+    CourtClock.render(roots,{...timer,limit,target:clockTargetRound()},state.lang==='en',clockAction,syncDuration);
   }
 
   function renderScheduleQuality(container){
@@ -8769,6 +8677,7 @@
     delete k.pendingSubstitutes;
     k.roundPlan.push(round);
     prepareRoundClock(round.number,true);
+    if(roundTimer().enabled && roundTimer().auto)clockAction('start');
     renderKocResult();
     if (document.body.classList.contains('presentation-mode')){
       renderLivePresentation();
@@ -8793,6 +8702,7 @@
     });
   });
   setInterval(paintRoundClocks,250);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintRoundClocks(true);});
 
 
   function viewSnapshot(){
@@ -8869,6 +8779,8 @@
     }
     if(newTickets)scheduleAutosave();
     const snapshot={title:t(titles[state.format]),format:state.format,en,rounds,boards,playerIds:state.viewerIds};
+    const timer=roundTimer();
+    if(timer.enabled) snapshot.timer=clockSnapshot(timer);
     snapshot.currentRound=koc?(currentKocRound()?.number||1):liveCurrentRound();
     snapshot.finalsPending=state.format==='team' && state.team.finals!=='none' && !state.team.seeds;
     snapshot.guided=!!(koc && state.koc.guided);
@@ -8893,6 +8805,8 @@
     TeamUI.setup(state,document.getElementById('teamSetup'),goToStep,()=>{
       roundTimer().play=state.tossPlan.roundMinutes;
       roundTimer().enabled=!!state.team.timer;
+      roundTimer().gap=state.team.gap || 0;
+      roundTimer().auto=!!state.team.auto;
       prepareRoundClock(1,true);
       teamRender();
     },scheduleAutosave,(root,change) => renderClockSetting(root,{enabled:state.team.timer},change,true),renderRoundRules);
@@ -8968,6 +8882,7 @@
         const available=Tournament.time(config.end)-Tournament.time(config.start);
         state.rounds=Number(roundsInput.value)||7;
         booking.roundMinutes=Math.max(1,Math.floor(available/state.rounds));
+        syncRoundMinutes(booking.roundMinutes);
         renderCourtsPreview();continueTo2Btn.click();
       }
       message.textContent=say('Bevestigde deelnemers overgenomen.','Confirmed players imported.');

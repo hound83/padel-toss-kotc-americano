@@ -150,10 +150,39 @@
     }
     if (action === 'pause' && running) return {...clock, remaining, deadline:null};
     if (action === 'adjust'){
-      const updated = Math.min(5999000,Math.max(0,remaining+seconds*1000));
+      const updated = Math.min(14400000,Math.max(0,remaining+seconds*1000));
       return {...clock, remaining:updated, deadline:running && updated ? now+updated : null};
     }
     return clock;
+  }
+
+  // Slot length includes the optional changeover. Only the current phase
+  // has a deadline. An adjustment never modifies future rounds.
+  function changeover(timer){
+    return timer.gap>0 && timer.gap<timer.play*60 ? timer.gap : 0;
+  }
+  function slotClock(timer, more){
+    return createClock(timer.play*60 - (more ? changeover(timer) : 0));
+  }
+
+  // Pure transition also used by a read-only screen while its host sleeps.
+  // Never invent a match beyond the published schedule or a guided KOC draw.
+  function advanceTimer(timer, now, limit, guided=false){
+    let current=timer;
+    for(let i=0;i<2000;i++){
+      const {clock,round,interval,auto}=current;
+      if(!clock.started || !Number.isFinite(clock.deadline) || now<clock.deadline) break;
+      const more = round<limit;
+      const gap = changeover(current);
+      if(!interval && gap>0 && (more || guided)){
+        current={...current,interval:true,clock:changeClock(createClock(gap),'start',clock.deadline)};
+      }else if(auto && more && !guided){
+        const next=round+1;
+        current={...current,round:next,interval:false,
+          clock:changeClock(slotClock(current,next<limit),'start',clock.deadline)};
+      }else break;
+    }
+    return current;
   }
 
   function summarizeSchedule(pools){
@@ -315,5 +344,5 @@
     return {groups:result,take,positions,targets:positions.map(i=>target[i]),dest};
   }
 
-  return {rosterMove,arrangeOpening,openingMove,startKocRounds,nextKocRound,roundComplete,validKocRounds,createClock,remainingMillis,changeClock,summarizeSchedule,validScore};
+  return {rosterMove,arrangeOpening,openingMove,startKocRounds,nextKocRound,roundComplete,validKocRounds,createClock,remainingMillis,changeClock,slotClock,advanceTimer,summarizeSchedule,validScore};
 });

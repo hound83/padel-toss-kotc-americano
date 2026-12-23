@@ -243,3 +243,28 @@ test('Rating draw, manual pairs, locked teams, final seeds and results',()=>{
  assert.deepEqual(tournament.ranking(s).rows.map(r=>r.id),[1,2,3,0]);
  assert.equal(tournament.board(s).title,'Eindstand');
 });
+
+test('Clock slots, changeovers, time jumps and finals stay anchored to the original deadline',()=>{
+  const base={round:1,play:20,gap:60,auto:true};
+  const timer={...base,clock:rounds.changeClock(rounds.slotClock(base,true),'start',0)};
+  assert.equal(timer.clock.deadline,19*60000);
+  assert.equal(rounds.advanceTimer(timer,18*60000,3),timer);
+  const change=rounds.advanceTimer(timer,19*60000+1250,3);
+  assert.equal(change.interval,true);
+  assert.equal(change.clock.deadline,20*60000);
+  const second=rounds.advanceTimer(change,21*60000,3);
+  assert.equal(second.round,2);
+  assert.equal(second.clock.deadline,39*60000);
+  assert.equal(second.interval,false);
+  const last=rounds.advanceTimer(timer,61*60000,3);
+  assert.equal(last.round,3);
+  assert.equal(last.clock.deadline,60*60000);
+  assert.equal(rounds.remainingMillis(last.clock,61*60000),0);
+  assert.equal(rounds.advanceTimer(timer,61*60000,Infinity,true).round,1);
+  assert.equal(rounds.advanceTimer({...timer,auto:false},25*60000,3).round,1);
+  const paused={...change,clock:rounds.changeClock(change.clock,'pause',19*60000+4000)};
+  assert.equal(rounds.advanceTimer(paused,61*60000,3),paused);
+  assert.equal(rounds.remainingMillis(paused.clock,61*60000),56000);
+  const long=rounds.changeClock(rounds.createClock(240*60),'start',0);
+  assert.equal(rounds.changeClock(long,'adjust',0,-60).deadline,239*60000);
+});

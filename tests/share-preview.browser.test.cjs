@@ -10,7 +10,7 @@ test('A legacy viewer opens the shared draw, follows a signed score and caches t
   const root=path.join(__dirname,'..');
   const server=http.createServer((req,res)=>{
     const file=path.basename(new URL(req.url,'http://localhost').pathname);
-    if(!['kijken.html','share-v3.js','poll-common.js','name-hint.js'].includes(file))return res.writeHead(404).end();
+    if(!['kijken.html','court-clock.js','round-planner.js','share-v3.js','poll-common.js','name-hint.js'].includes(file))return res.writeHead(404).end();
     res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html':'text/javascript'}).end(fs.readFileSync(path.join(root,file)));
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

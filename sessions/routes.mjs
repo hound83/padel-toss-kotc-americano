@@ -1,14 +1,19 @@
 import {api} from './api.mjs';
 
 export const publicFiles = [
-  'index.html','kijken.html','aanmelden.html','poll.js','my-polls.js','poll-common.js','poll-player-cards.js','organizer-hub.js','poll.css','round-planner.js','ranking.js','session-admin.js','name-hint.js',
+  'index.html','kijken.html','aanmelden.html','poll.js','my-polls.js','poll-common.js','poll-player-cards.js','organizer-hub.js','poll.css','round-planner.js','court-clock.js','court-clock.css','vendor/howler.core.min.js','ranking.js','session-admin.js','name-hint.js',
   'schedule-document.js','share-v3.js','sw.js','manifest.webmanifest','visual-theme.css',
   'icon.svg','icon-192.png','icon-512.png','vendor/ui.js','vendor/inter.woff2','planner-ui.js','team-ui.js','tournament.js','assets/mode-team.svg','assets/mode-toss.svg','assets/mode-koc.svg',
   'assets/mode-americano.svg','assets/mode-split.svg','assets/mode-split-en.svg'
 ];
 export async function serve(request,env){
   const url=new URL(request.url),path=url.pathname;
-  if(path.startsWith('/api/'))return api(request,env.DB,Date.now(),env.PADEL_ADMIN_PASSWORD);
+  if(path.startsWith('/api/')){
+    const response=await api(request,env.DB,Date.now(),env.PADEL_ADMIN_PASSWORD);
+    if(path.startsWith('/api/manage') || path.startsWith('/api/s/') || path==='/api/sessions')
+      response.headers.set('X-Planner-Time',String(Date.now()));
+    return response;
+  }
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405});
   const guest=path.startsWith('/s/'),owner=path.startsWith('/b/') || /^\/beheer\/sessie\/[a-f0-9-]{36}\/?$/.test(path);
   const poll=/^\/(?:aanmaken\/?|mijn-polls\/?|beheer\/?|(?:aanmelden|beheer)\/[0-9a-f]{14}\/?)$/.test(path);

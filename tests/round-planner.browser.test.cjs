@@ -111,7 +111,8 @@ test('round planner, clock, rules and scoring options work in the browser',async
   await clock.locator('text=Tijd om').waitFor();
   assert.equal(await reading.textContent(),'00:00');
   assert.equal(await clock.evaluate(el=>el.style.getPropertyValue('--clock-remaining')),'0.000%');
-  assert.equal(await clock.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(163, 46, 61)');
+  assert.equal(await clock.getAttribute('data-phase'),'ended');
+  assert.equal(await reading.evaluate(el=>getComputedStyle(el).color),'rgb(255, 119, 119)');
   assert.equal(await clock.locator('[data-clock-action=start]').isVisible(),false);
   if(process.env.PADEL_SCREENSHOT_DIR){
     fs.mkdirSync(process.env.PADEL_SCREENSHOT_DIR,{recursive:true});
@@ -234,7 +235,9 @@ test('round planner, clock, rules and scoring options work in the browser',async
   assert.ok(off[2].width > choiceCard.width * 1.8);
   assert.ok(off[2].height < 64);
   await clockToggle.press('Space');
-  assert.deepEqual(await Promise.all([clockToggle.boundingBox(),rosterHeading.boundingBox(),clockCard.boundingBox()]),off);
+  assert.equal((await clockToggle.boundingBox()).y,off[0].y);
+  assert.ok((await clockCard.boundingBox()).height<180);
+  assert.equal(await clockCard.locator('.cc-settings').getAttribute('open'),null);
   assert.equal(await desktop.locator('#kocRoundSettingsPlay').inputValue(),'20');
   assert.equal(await desktop.locator('#kocRoundSettingsBreak').count(),0);
   if(process.env.PADEL_SCREENSHOT_DIR){
@@ -252,7 +255,7 @@ test('round planner, clock, rules and scoring options work in the browser',async
   const result=desktop.locator('#kocResult');
   const regularBox=await regularClock.boundingBox();
   const resultBox=await result.boundingBox();
-  assert.ok(regularBox.width<resultBox.width*.6);
+  assert.ok(regularBox.width>resultBox.width*.9 && regularBox.height<150);
   assert.ok(Math.abs(regularBox.x+regularBox.width-resultBox.x-resultBox.width)<2);
   assert.equal(await desktop.locator('.round-rules').count(),1);
   assert.equal(await summary.textContent(),'Spelregels voor King of the Court');
@@ -289,7 +292,7 @@ test('round planner, clock, rules and scoring options work in the browser',async
   assert.match(await tossRules.innerText(),/15, 30 en 40/);
   assert.equal(await toss.locator('#roundSettingsScore').count(),0);
   await toss.locator('#roundSettingsEnabled').check();
-  assert.equal(await toss.locator('#roundSettingsPlay').inputValue(),'12');
+  assert.equal(await toss.locator('#roundSettingsPlay').inputValue(),'20');
   await toss.locator('#continueTo2').click();
   assert.equal(await tossRules.getAttribute('open'),'');
   await toss.locator('#generateBtn').click();
