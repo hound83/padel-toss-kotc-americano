@@ -108,7 +108,10 @@ Als de baanindeling groter is dan het scherm, verdeelt de presentatie de kaarten
 
 - Bij gewone Toss spreken spelers de telling zelf af. De gebruikelijke padeltelling is een optie. Gesplitste Toss en Americano bieden een instelling voor de score-invoer. Het schema toont de gekozen eenheid bij wedstrijden met score-invoer.
 - Open **Speelverdeling bekijken** boven het schema voor het aantal wedstrijden per speler, opeenvolgende rustbeurten en terugkerende duo’s.
-- Zet de **Rondeklok** aan en kies de rondeduur. Een nieuwe KOC-klok staat op 20 minuten. Start elke klok handmatig. De ring loopt terug met de resterende tijd. In de KOC-presentatie staat de klok rechts onder de kop, boven de banen. Op smalle schermen neemt hij daar de beschikbare breedte in. Op nul kleurt het klokpaneel rood en verschijnt **Tijd om**. Tijdens het lopen kun je één minuut aftrekken of bijtellen. Reset zet de tijd terug op de begintijd van die ronde. De volgende ronde begint met de standaardduur en een stilstaande klok.
+- **Rondeklok (4.1)** gebruikt de rondeduur van het schema. Bij King of the Court kies je de duur bij de klok. Een losse wijziging in mm:ss of ±1 minuut geldt alleen voor de lopende klok. Start de eerste ronde zelf. Tik op het uitvouwpictogram voor een groot scorebord. De klok wordt oranje bij twee minuten, koraalrood bij dertig seconden en toont **Tijd om** op nul.
+- **Geluid** staat per apparaat uit tot je het aanzet. Onder **Geavanceerd** kies je het waarschuwingsmoment, signaal, volume en scherm aanhouden. Gebruik **Beluister signaal** op de telefoon of laptop die met de luidspreker verbonden is. Een browser kan geluid blokkeren en een energiebesparingsstand kan het scherm alsnog uitschakelen. Houd het scherm tijdens het spelen zichtbaar.
+- **Wisseltijd** valt binnen de rondeduur. Bij 20 minuten met 1 minuut wisselen speel je 19 minuten, gevolgd door 1 minuut wisselen. Er is geen wisseltijd na de laatste ingeplande ronde of als de gekozen wisseltijd de hele ronde zou beslaan. **Volgende ronde automatisch** staat standaard uit. De klok maakt nooit zelf wedstrijden of uitslagen. Bij de KOC-rondeplanner begint de volgende klok pas nadat de organisator met de uitslagen een nieuwe ronde heeft gemaakt.
+- Via de link of QR-code van een gedeeld schema zien deelnemers dezelfde eindtijd. Geluid en volledig scherm bedienen ze zelf. Alleen de beheerder kan de tijd aanpassen. Bij verbindingsverlies loopt de laatst bekende klok lokaal verder. Bij terugkeer haalt het toestel de huidige stand op.
 
 ## Extra instellingen en speelschema
 
@@ -216,7 +219,7 @@ Open [Padel Planner](https://padel.hound83.workers.dev/), maak een indeling en k
 
 De kijklink en invullinks hebben de vorm `/s/7KDM-P4WX`. Hoofdletters en het streepje zijn optioneel. Bij Americano, scoregroepen van de Gesplitste Toss en de KOC-rondeplanner kan de organisator kiezen voor één invullink voor de hele groep of een link per speler. Met de groepslink kiest iedere speler zelf een naam. De eerste uitslag telt. De organisator kan deze aanpassen in de planner. Bij een overstap naar een andere invoeroptie vervallen de eerdere invullinks. De kijklink blijft beschikbaar. Gewone Toss en KOC-startindeling hebben alleen een kijklink.
 
-Op een kijk- of invullink wordt de stand direct opgehaald bij openen of terugkomen. Zolang de pagina zichtbaar is, controleert deze iedere 30 seconden op wijzigingen. Bij het versturen van een uitslag krijgt de speler direct een bevestiging.
+Op een kijk- of invullink wordt de stand direct opgehaald bij openen of terugkomen. Zolang de pagina zichtbaar is, controleert deze iedere 30 seconden op wijzigingen. Bij een ingeschakelde rondeklok gebeurt dat iedere twee seconden met een revisiecontrole. Bij het versturen van een uitslag krijgt de speler direct een bevestiging.
 
 De online links blijven geldig tot ten minste zeven dagen na de speeldatum. Een latere wijziging verlengt de termijn tot zeven dagen na die wijziging. Na **Sessie beëindigen** sluit de invoer direct en tonen de links de eindstand. Verlopen sessies en codes worden elk uur opgeruimd. Een lokale JSON-export blijft bij de organisator.
 

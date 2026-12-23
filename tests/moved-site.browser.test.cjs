@@ -28,7 +28,7 @@ test('Pages builds only a notice at every legacy entry point',()=>{
   }
 });
 
-test('Old links retain the event, query and fragment, and a local-only draw can be downloaded and imported into 4.0',async t=>{
+test('Old links retain the event, query and fragment, and a local-only draw can be downloaded and imported into 4.1',async t=>{
   const browser=await chromium.launch();t.after(()=>browser.close());
   const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:true});
   const page=await ctx.newPage(),old='https://hound83.github.io'+project;
@@ -38,7 +38,7 @@ test('Old links retain the event, query and fragment, and a local-only draw can 
   });
   await ctx.route(cloud+'/**',route=>{
     const url=new URL(route.request().url()),file=url.pathname==='/'?'index.html':url.pathname.slice(1);
-    if(!['index.html','vendor/ui.js','vendor/inter.woff2','planner-ui.js','team-ui.js','tournament.js','poll-common.js','poll-player-cards.js','organizer-hub.js','round-planner.js','ranking.js','session-admin.js','name-hint.js','schedule-document.js','visual-theme.css','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'].includes(file) && !file.startsWith('assets/')){
+    if(!['index.html','vendor/ui.js','vendor/inter.woff2','planner-ui.js','team-ui.js','tournament.js','poll-common.js','poll-player-cards.js','organizer-hub.js','round-planner.js','court-clock.css','court-clock.js','vendor/howler.core.min.js','ranking.js','session-admin.js','name-hint.js','schedule-document.js','visual-theme.css','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'].includes(file) && !file.startsWith('assets/')){
       return route.fulfill({status:404,body:''});
     }
     const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
@@ -68,7 +68,7 @@ test('Old links retain the event, query and fragment, and a local-only draw can 
   assert.deepEqual(JSON.parse(require('node:zlib').gunzipSync(Buffer.from(fields[3],'base64url'))),final);
   await page.goto(old+'?preview=3.1');
   await page.waitForURL(cloud+'/');
-  assert.equal(await page.locator('#appVersion').innerText(),'v4.0.0');
+  assert.equal(await page.locator('#appVersion').innerText(),'v4.1.0');
   assert.deepEqual((await page.locator('.format-btn').evaluateAll(all=>all.map(el=>el.dataset.format))).sort(),modes.slice().sort());
   await page.locator('.format-btn[data-format=toss]').click();await page.locator('#continueTo2').click();
   await page.locator('#namesGrid input').first().fill('Test Deelnemer');await page.locator('#generateBtn').click();

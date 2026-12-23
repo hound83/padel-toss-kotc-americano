@@ -48,8 +48,9 @@ article h3{display:flex;align-items:center;justify-content:space-between;gap:.55
 .my-card strong{font-size:21px}
 .my-card span{font-size:15px}
 #myCourt{overflow-wrap:anywhere}
-</style></head><body>
+</style><link rel="stylesheet" href="./court-clock.css"></head><body>
 <header><img id="modeArt" src="./icon.svg" alt=""><div><h1 id="title">Speelschema</h1><div class="meta"><span id="playDate" hidden></span><span id="updated"></span><span id="connection" role="status">Kijklink openen…</span></div></div></header>
+<section class="round-clock cc-viewer" id="viewerClock" hidden></section>
 <div class="filter"><label id="label" for="player" hidden>Speler</label><select id="player" hidden></select><button id="everyone" hidden type="button">Toon iedereen</button></div>
 <p id="entryHint" hidden></p><p id="entryStatus" role="status"></p><div id="myCourt" hidden></div><main id="rounds"></main>
 <footer class="viewer-footer"><a class="organizer-button" data-organizer-link href="https://padel.hound83.workers.dev/beheer">Beheer</a></footer>
@@ -63,6 +64,7 @@ article h3{display:flex;align-items:center;justify-content:space-between;gap:.55
   </form>
 </dialog>
 <dialog id="courtDialog"><h2 id="courtName"></h2><form method="dialog"><button id="close">Sluiten</button></form></dialog>
+<script src="./round-planner.js"></script><script src="./vendor/howler.core.min.js"></script><script src="./court-clock.js"></script>
 <script src="./vendor/ui.js"></script><script src="./planner-ui.js"></script>
 <script src="./poll-common.js"></script><script src="./name-hint.js"></script><script src="./share-v3.js"></script><script>
 (async()=>{
@@ -77,11 +79,13 @@ article h3{display:flex;align-items:center;justify-content:space-between;gap:.55
    if(reloading)return;reloading=true;
    try{
      const headers=revision?{'If-None-Match':String(revision)}:{};
+     const sent=Date.now();
      const response=await fetch(shortEndpoint,{headers,cache:'no-store',referrerPolicy:'no-referrer'});
+     CourtClock.calibrate(response,sent);
      if(response.status===304){online=true;status();return;}
      if(!response.ok){
        if(response.status===404){
-         stream?.close();$('myCourt').replaceChildren();latest=null;inbox=null;$('rounds').replaceChildren();
+         stream?.close();$('myCourt').replaceChildren();latest=null;inbox=null;paintClock();$('rounds').replaceChildren();
          for(const id of ['player','label','everyone','entryHint'])$(id).hidden=true;
          if($('entryDialog').open)$('entryDialog').close();$('entryStatus').textContent='';
        }
@@ -251,6 +255,18 @@ article h3{display:flex;align-items:center;justify-content:space-between;gap:.55
      section.append(table);$('rounds').append(section);
    }
  }
+ let projectedRound;
+ function paintClock(){
+   const timer=!latest?.closed && latest?.timer;
+   const projected=timer?.enabled && timer.clock ? PadelRounds.advanceTimer(timer,CourtClock.now(),timer.limit||Infinity,timer.guided) : null;
+   CourtClock.render([$('viewerClock')],projected,!!latest?.en);
+   if(!projected)return;
+   if(projected.round!==projectedRound && !latest.guided && latest.format!=='koc'){
+     projectedRound=projected.round;
+     if(projected.round!==timer.round)myCourt({...latest,currentRound:projected.round},$('player').value);
+   }
+ }
+ setInterval(()=>{if(!document.hidden && latest?.timer && !latest.closed)paintClock();},250);
  function update(s){
    if(!shortPath && (latest?.closed || (latest && !s.closed && s.at<=latest.at)))return;
    const selected=$('player').value,oldId=latest?.playerIds?.[selected];latest=s;document.documentElement.lang=s.en?'en':'nl';
@@ -263,6 +279,7 @@ article h3{display:flex;align-items:center;justify-content:space-between;gap:.55
    $('player').value=fixed || renamed || (names.has(selected)?selected:'');$('player').disabled=!!restrictedPlayer;
    if(!restrictedPlayer && names.size>16)new PadelUI.TomSelect($('player'),{create:false,allowEmptyOption:true,maxOptions:150});
    draw();
+   projectedRound=null;paintClock();
    if(s.closed){stream?.close?.();if(!shortPath)try{localStorage.setItem(cacheKey,JSON.stringify(s));}catch{}}
  }
  try{
@@ -270,12 +287,17 @@ article h3{display:flex;align-items:center;justify-content:space-between;gap:.55
    if(shortPath){
      const playerRefreshMs=30_000;
      let timer;
-     function refreshIfVisible(){if(!document.hidden)reload();}
+     let lastRead=0;
+     function refreshIfVisible(){
+       if(!document.hidden){lastRead=Date.now();reload();paintClock();}
+     }
      function visibilityChanged(){
        clearInterval(timer);
        if(document.hidden)return;
-       timer=setInterval(refreshIfVisible,playerRefreshMs);
-       reload();
+       timer=setInterval(()=>{
+         if(latest?.timer?.enabled || Date.now()-lastRead>=playerRefreshMs)refreshIfVisible();
+       },2000);
+       refreshIfVisible();
      }
      stream={close(){
        clearInterval(timer);

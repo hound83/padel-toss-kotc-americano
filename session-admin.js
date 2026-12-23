@@ -47,7 +47,9 @@
       }
       if(body)headers['Content-Type']='application/json';
       if(conditional && meta)headers['If-None-Match']=String(meta.revision);
+      const sent=Date.now();
       const response=await fetch(url,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,cache:'no-store',referrerPolicy:'no-referrer'});
+      CourtClock.calibrate(response,sent);
       if(response.status===304)return null;
       if(!response.ok)throw Object.assign(new Error('session'),{status:response.status});
       return response.json();
@@ -63,6 +65,7 @@
     }
     let finalState=null;
     // Only the read-only capability is used for printouts and presentations.
+    window.PadelSessions.closed=()=>!!meta?.closed;
     window.PadelSessions.viewLink=()=>guestUrl(meta?.links.find(l=>l.role==='view')?.code);
     function setMeta(value){meta={revision:value.revision,expires:value.expires,mode:value.mode,closed:value.closed,links:value.links,playDate:value.playDate};}
     function restore(remote){
