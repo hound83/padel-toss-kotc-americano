@@ -268,3 +268,64 @@ test('Clock slots, changeovers, time jumps and finals stay anchored to the origi
   const long=rounds.changeClock(rounds.createClock(240*60),'start',0);
   assert.equal(rounds.changeClock(long,'adjust',0,-60).deadline,239*60000);
 });
+
+function mexicano(count, courts, rounds) {
+  const players = Array.from({length: 2 * count}, (_, i) => ({name:'P' + i}));
+  const pairs = tournament.draw(players, 'manual');
+  const games = tournament.fixtures(count, courts, 1)[0];
+  return {courts, rounds, scores:{}, team:{players, pairs, locked:[], method:'random', mexicano:true,
+    scoring:'total', finals:'none'}, pools:[{endRound:1, rounds:[tournament.round(pairs, games, 1)]}]};
+}
+
+test('Team Mexicano uses confirmed team scores, preserves draws and delays finals', () => {
+  const s = mexicano(4, 2, 3);
+  const pool = s.pools[0];
+  pool.rounds[0] = tournament.round(s.team.pairs, [[0,1],[2,3]], 1);
+  assert.equal(tournament.nextMexicano(s), false);
+  s.scores['main-1-1'] = {t1:10,t2:22};
+  s.scores['main-2-1'] = {t1:25};
+  assert.equal(tournament.nextMexicano(s), false);
+  s.scores['main-2-1'].t2 = 7;
+  assert.equal(tournament.board(s).title, 'Teamklassement');
+  assert.equal(tournament.nextMexicano(s), true);
+  assert.deepEqual(pool.rounds[1].courts.map(c=>c.ids), [[2,1],[0,3]]);
+  const firstTwo = structuredClone(pool.rounds);
+  s.scores['main-1-1'] = {t1:20,t2:12};
+  s.scores['main-1-2'] = s.scores['main-2-2'] = {t1:16,t2:16};
+  s.team.finals = 'top';
+  assert.equal(tournament.addFinals(s), false);
+  assert.ok(tournament.nextMexicano(s));
+  assert.deepEqual(pool.rounds.slice(0,2), firstTwo);
+  assert.deepEqual(pool.rounds[2].courts.map(c=>c.ids), [[2,0],[1,3]]);
+  s.scores['main-1-3'] = s.scores['main-2-3'] = {t1:16,t2:16};
+  assert.equal(tournament.nextMexicano(s), false);
+  assert.ok(tournament.addFinals(s));
+  assert.ok(tournament.valid(s));
+  assert.equal(tournament.nextMexicano(s), false);
+  pool.rounds[1].courts[1].ids[0] = 2;
+  assert.equal(tournament.valid(s), false);
+});
+
+test('Team Mexicano balances rest and keeps teams intact across repeats and odd or crowded draws', () => {
+  assert.equal(tournament.plan(8, 2, {mexicano:true,start:'21:00',end:'23:00',finals:'none'}).rounds,6);
+  for (const count of [2,3,5,6,9,13,16,23,48]) for (const courts of [2,3,4,12]) {
+    const s = mexicano(count,courts,25);
+    for(let i=1;i<=25;i++) {
+      const current=s.pools[0].rounds.at(-1);
+      assert.equal(current.round, i);
+      assert.equal(current.courts.length,Math.min(courts,Math.floor(count/2)));
+      const all=current.resting.slice();
+      for (const c of current.courts) {
+        assert.deepEqual([c.team1,c.team2], c.ids.map(k=>s.team.pairs[k]));
+        all.push(...c.team1,...c.team2);
+        s.scores['main-'+c.courtIndex+'-'+i]={t1:16+i%6,t2:16-i%6};
+      }
+      assert.deepEqual(all.sort(),s.team.pairs.flat().sort());
+      const played=tournament.ranking(s).rows.map(r=>r.played);
+      assert.ok(Math.max(...played)-Math.min(...played)<=1);
+      assert.ok(tournament.valid(s));
+      assert.equal(tournament.nextMexicano(s),i<25);
+    }
+    assert.equal(tournament.board(s).title,'Eindstand');
+  }
+});

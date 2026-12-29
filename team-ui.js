@@ -1,6 +1,6 @@
 window.TeamUI = (() => {
   const { el, button, choice, dialog } = PlannerUI;
-  const { Sortable, autoAnimate, icon } = PadelUI;
+  const { autoAnimate, icon } = PadelUI;
   const say = (s) => (nl, en) => (s.lang === 'en' ? en : nl);
   const initial = () => ({
     method: 'groups',
@@ -25,6 +25,68 @@ window.TeamUI = (() => {
     wrapper.append(input);
     return wrapper;
   }
+  // Pointer capture keeps the original button in place. Only the small grip
+  // takes over touch scrolling. The rest of each card still scrolls or taps.
+  function draggable(source, selector, accepts, drop) {
+    source.classList.add('v-drag');
+    source.addEventListener('touchmove', (e) => {
+      // Prevent a fast drag on the grip from becoming a scroll fling.
+      if (e.cancelable && e.target.closest('.v-grip')) e.preventDefault();
+    }, { passive: false });
+    source.onpointerdown = (start) => {
+      if (!start.isPrimary || start.button || source.disabled) return;
+      if (start.pointerType === 'touch' && !start.target.closest('.v-grip')) return;
+      const id = start.pointerId;
+      source.setPointerCapture(id);
+      let ghost, target, frame, x, y;
+      function track() {
+        const edge = y < 64 ? -10 : y > innerHeight - 80 ? 10 : 0;
+        if (edge) window.scrollBy(0, edge);
+        const hit = document.elementFromPoint(x, y)?.closest(selector);
+        target?.classList.remove('v-hover');
+        target = hit && hit !== source && accepts(hit) ? hit : null;
+        target?.classList.add('v-hover');
+        frame = requestAnimationFrame(track);
+      }
+      source.onpointermove = (e) => {
+        if (e.pointerId !== id) return;
+        x = e.clientX;
+        y = e.clientY;
+        if (!ghost) {
+          if (Math.hypot(x - start.clientX, y - start.clientY) < 6) return;
+          ghost = el('div', 'v-float', source.title || source.textContent);
+          document.body.append(ghost);
+          source.classList.add('v-dragging');
+          track();
+        }
+        ghost.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%, -125%)';
+      };
+      source.onlostpointercapture = source.onpointerup = source.onpointercancel = (e) => {
+        if (e.pointerId !== id) return;
+        source.onpointermove = source.onpointerup = source.onpointercancel = source.onlostpointercapture = null;
+        if (!ghost) return;
+        cancelAnimationFrame(frame);
+        ghost.remove();
+        source.classList.remove('v-dragging');
+        target?.classList.remove('v-hover');
+        if (e.type !== 'pointerup') return;
+        const stop = (click) => {
+          if (click.pointerId !== undefined && click.pointerId !== id) return;
+          click.preventDefault();
+          click.stopImmediatePropagation();
+        };
+        source.addEventListener('click', stop, { capture: true, once: true });
+        setTimeout(() => source.removeEventListener('click', stop, true), 350);
+        const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest(selector);
+        if (hit && hit !== source && accepts(hit)) drop(hit);
+      };
+    };
+  }
+  function grip() {
+    const handle = el('i', 'v-grip');
+    handle.setAttribute('aria-hidden', 'true');
+    return handle;
+  }
   function setup(state, root, go, start, save, clock, rules) {
     root.cleanup?.();
     root.cleanup = null;
@@ -32,26 +94,44 @@ window.TeamUI = (() => {
       team = state.team,
       group = team.method === 'groups',
       rating = team.method === 'rating',
-      first = state.step === 1;
+      first = state.step === 1,
+      building = first && Array.isArray(team.draft);
+    const redrawSetup = () => setup(state, root, go, start, save, clock, rules);
+    const key = () => JSON.stringify([team.method, team.players]);
     let selected = null,
       undo,
       plan;
     const methods = {
       groups: t('Uit twee groepen', 'From two groups'),
       rating: t('Op rating', 'By rating'),
-      random: t('Willekeurig', 'Random'),
-      manual: t('Zelf koppelen', 'Manual pairs'),
+      random: t('Eén lijst', 'One list'),
     };
-    const title = el('h2', 'v-title', first ? t('Spelers', 'Players') : t('Vaste koppels', 'Fixed pairs')),
+    const title = el('h2', 'v-title', building ? t('Zelf indelen', 'Pick pairs') : first ? t('Spelers', 'Players') : t('Vaste koppels', 'Fixed pairs')),
       count = el('small');
     const top = el('div', 'v-flex');
-    const back = button('', () => go(first ? 0 : 1), 'ChevronRight', 'v-back');
+    const back = button('', () => {
+      if (building) {
+        team.partial = team.draft;
+        team.partialKey = key();
+        delete team.draft;
+        redrawSetup();
+      } else go(first ? 0 : 1);
+    }, 'ChevronRight', 'v-back');
     back.setAttribute('aria-label', t('Terug', 'Back'));
     top.append(back, title, count);
     const info = el('div', 'v-info');
     info.id = 'teamMessage';
     info.setAttribute('role', 'status');
     const next = button('', proceed, null, 'v-primary');
+    const manual = button(t('Zelf indelen', 'Pick pairs'), () => {
+      team.players = people().map((p) => ({ ...p, name: p.name.trim() }));
+      const prior = team.partialKey === key() ? team.partial : team.manualKey === key() ? team.pairs : [];
+      team.draft = Tournament.validDraft(team, prior) ? structuredClone(prior) : [];
+      delete team.partial;
+      delete team.partialKey;
+      redrawSetup();
+      root.scrollIntoView({ block: 'start' });
+    });
     const footer = el('div', 'v-footer');
     const main = el('div', 'v-main');
     root.replaceChildren(top, main, footer);
@@ -86,7 +166,11 @@ window.TeamUI = (() => {
       else if (n % 2) error = t('Nog één speler nodig.', 'One more player needed.');
       else if (rating && players.some((p) => !(p.rating > 0 && p.rating <= 10)))
         error = t('Vul de ratings in (0–10).', 'Enter ratings (0–10).');
-      else if (!first) {
+      else if (building) {
+        const left = n / 2 - team.draft.length;
+        count.textContent = team.draft.length + ' / ' + n / 2 + ' teams';
+        if (left) error = t('Nog te maken teams · ', 'Teams left · ') + left;
+      } else if (!first) {
         plan = Tournament.plan(n, team.courts, team);
         const duration = main.querySelector('.team-clock-duration');
         if (duration) duration.textContent = t('Volgt rondeduur', 'Round length') + ' · ' + (plan.minutes > 0 ? plan.minutes : '–') + ' min';
@@ -105,7 +189,7 @@ window.TeamUI = (() => {
             'Te weinig tijd. Verkort de rondes of pas het aantal aan.',
             'Shorten the rounds or reduce their number.',
           );
-        else if (plan.rounds > plan.complete)
+        else if (!team.mexicano && plan.rounds > plan.complete)
           error =
             t('Iedereen heeft elkaar dan al ontmoet. Maximaal ', 'Everyone has played each other. Maximum ') +
             plan.complete +
@@ -119,7 +203,7 @@ window.TeamUI = (() => {
         const clock = String(Math.floor(end / 60)).padStart(2, '0') + ':' + String(end % 60).padStart(2, '0');
         if (!error)
           info.textContent =
-            (plan.rounds === plan.complete
+            (team.mexicano ? 'Team Mexicano' : plan.rounds === plan.complete
               ? t('Iedereen tegen iedereen', 'Round robin')
               : t('Verkort schema', 'Short schedule')) +
             ' · ' +
@@ -135,14 +219,14 @@ window.TeamUI = (() => {
         PlannerUI.showDuplicates(info, error, duplicates, (field) => field.dataset.position);
       else if (first || error) info.textContent = error;
       info.hidden = !info.textContent;
-      info.classList.toggle('v-warning', !!error);
-      next.disabled = !!error;
+      info.classList.toggle('v-warning', !!error && !building);
+      manual.disabled = next.disabled = !!error;
       next.replaceChildren(
         first
-          ? team.method === 'manual'
+          ? building
             ? t('Bekijk koppels', 'Review pairs')
             : t('Loot de koppels', 'Draw pairs')
-          : t('Maak speelschema', 'Create schedule'),
+          : team.mexicano ? t('Loot ronde 1', 'Draw round 1') : t('Maak speelschema', 'Create schedule'),
         icon('ChevronRight'),
       );
       save();
@@ -151,18 +235,25 @@ window.TeamUI = (() => {
       if (next.disabled) return;
       if (first) {
         team.players = people().map((p) => ({ ...p, name: p.name.trim() }));
-        const key = JSON.stringify([team.method, team.players]);
-        if (key !== team.drawKey) {
+        if (building) {
+          team.pairs = team.draft;
+          team.locked = [];
+          team.manualKey = team.drawKey = key();
+          delete team.draft;
+        } else if (key() !== team.drawKey || team.manualKey) {
+          delete team.partial;
+          delete team.partialKey;
+          delete team.manualKey;
           team.locked = [];
           team.pairs = Tournament.draw(team.players, team.method);
-          team.drawKey = key;
+          team.drawKey = key();
         }
         go(2);
         save();
         return;
       }
       const names = team.pairs.flat();
-      const rounds = Tournament.fixtures(team.pairs.length, team.courts, plan.rounds).map((games, i) =>
+      const rounds = Tournament.fixtures(team.pairs.length, team.courts, team.mexicano ? 1 : plan.rounds).map((games, i) =>
         Tournament.round(team.pairs, games, i + 1),
       );
       Object.assign(state, {
@@ -191,7 +282,7 @@ window.TeamUI = (() => {
             courts: team.courts,
             resultsEnabled: true,
             startRound: 1,
-            endRound: plan.rounds,
+            endRound: rounds.length,
             rounds,
           },
         ],
@@ -245,27 +336,19 @@ window.TeamUI = (() => {
       );
     }
     function renderPlayers() {
+      if (team.method === 'manual') {
+        team.method = 'random';
+        if (team.pairs.length) team.manualKey = key();
+      }
       const grid = el('div', 'v-groups' + (group ? ' double' : ''));
       main.replaceChildren(
         choice(t('Koppelen', 'Pairing'), methods, team.method, (key) => {
-          if (key === 'groups' && !group) people().forEach((p, i) => (p.group = i % 2));
+          if (key === 'groups' && !group && !people().some((p) => p.group === 1)) people().forEach((p, i) => (p.group = i % 2));
           team.method = key;
           setup(state, root, go, start, save, clock, rules);
         }),
       );
-      if (rating || team.method === 'manual')
-        main.append(
-          el(
-            'p',
-            'v-tip',
-            rating
-              ? t('Laagste rating met hoogste rating.', 'Lowest rating with highest rating.')
-              : t(
-                  'De eerste twee namen vormen team 1, de volgende twee team 2.',
-                  'The first two names form team 1, the next two team 2.',
-                ),
-          ),
-        );
+      if (rating) main.append(el('p', 'v-tip', t('Laagste rating met hoogste rating.', 'Lowest rating with highest rating.')));
       for (let i = 0; i < (group ? 2 : 1); i++) {
         const col = el('section', 'v-list'),
           head = el('h3');
@@ -347,6 +430,72 @@ window.TeamUI = (() => {
       main.append(grid, button(t('Namen plakken', 'Paste names'), paste, 'ClipboardPaste'));
       refresh();
     }
+    function renderDraft() {
+      const pairs = team.draft;
+      const used = new Set(pairs.flat());
+      const available = team.players.filter(p => !used.has(p.name));
+      const grid = el('div', 'v-groups double v-pool');
+      const tip = el('p', 'v-tip');
+      tip.setAttribute('role', 'status');
+      const controls = new Map();
+      function allowed(a, b) { return a !== b && (!group || a.group !== b.group); }
+      function join(a, b) {
+        if (!allowed(a, b)) return;
+        pairs.push(group && a.group ? [b.name, a.name] : [a.name, b.name]);
+        selected = null;
+        renderDraft();
+        main.querySelector('.v-free')?.focus({ preventScroll: true });
+      }
+      function select(p) {
+        if (selected && p !== selected) return join(selected, p);
+        selected = selected === p ? null : p;
+        for (const [other, b] of controls) {
+          b.disabled = !!selected && other !== selected && !allowed(selected, other);
+          b.setAttribute('aria-pressed', String(other === selected));
+        }
+        tip.textContent = selected
+          ? t('Kies een partner voor ', 'Pick a partner for ') + selected.name + '.'
+          : t('Sleep een naam op een partner of tik twee namen aan.', 'Drag one name onto another or tap two names.');
+      }
+      main.replaceChildren();
+      if (available.length) {
+        for (let i = 0; i < 2; i++) {
+          const col = el('section', 'v-list');
+          if (group) col.append(el('h3', '', t('Groep ', 'Group ') + (i ? 'B' : 'A')));
+          available.forEach((p, index) => {
+            if ((group ? p.group : index % 2) !== i) return;
+            const b = button('', () => select(p), null, 'v-partner v-free');
+            b.append(grip(), el('span', '', p.name));
+            b.dataset.player = index;
+            b.title = p.name;
+            controls.set(p, b);
+            draggable(b, '.v-free', hit => !hit.disabled && allowed(p, available[hit.dataset.player]),
+              hit => join(p, available[hit.dataset.player]));
+            col.append(b);
+          });
+          grid.append(col);
+        }
+        main.append(tip, grid);
+        select(null);
+      }
+      if (pairs.length) {
+        const list = el('div', 'v-list');
+        list.append(el('h3', '', t('Gemaakte teams', 'Your teams')));
+        pairs.forEach((pair, i) => {
+          const row = el('div', 'v-pair v-made');
+          const remove = button('', () => {
+            pairs.splice(i, 1);
+            selected = null;
+            renderDraft();
+          }, 'X', 'v-remove');
+          remove.setAttribute('aria-label', t('Maak los · ', 'Unpair · ') + pair.join(' & '));
+          row.append(el('small', '', i + 1), el('span', '', pair[0]), el('span', 'v-and', '&'), el('span', '', pair[1]), remove);
+          list.append(row);
+        });
+        main.append(list);
+      }
+      refresh();
+    }
     function renderPairs() {
       const note = el('div', 'v-hint'),
         list = el('div', 'v-list'),
@@ -366,10 +515,16 @@ window.TeamUI = (() => {
       const buttons = [];
       function paint() {
         const names = team.pairs.flat();
+        const moving = typeof selected === 'string';
+        list.querySelectorAll('.v-team-number').forEach((b, i) => {
+          b.disabled = locked(i) || typeof selected === 'number';
+          b.setAttribute('aria-pressed', String(selected === String(i)));
+        });
         note.classList.toggle('active', selected !== null);
         note.replaceChildren(
           selected === null
-            ? t('Tik op twee namen om te wisselen.', 'Tap two names to swap.')
+            ? t('Sleep of tik twee namen of teamnummers om te wisselen.', 'Drag or tap two names or team numbers to swap.')
+             : moving ? t('Wissel team ', 'Swap team ') + (+selected + 1) + ' …'
             : t('Wissel ', 'Swap ') +
                 names[selected] +
                 (group ? t(' binnen groep ', ' within group ') + (selected % 2 ? 'B' : 'A') : '') +
@@ -383,11 +538,11 @@ window.TeamUI = (() => {
             }),
           );
         for (const [i, b] of buttons.entries()) {
-          b.replaceChildren(el('span', '', names[i]));
-          b.disabled = locked(i >> 1) || (selected !== null && selected !== i && !allowed(selected, i));
+          b.replaceChildren(grip(), el('span', '', names[i]));
+          b.disabled = moving || locked(i >> 1) || (selected !== null && selected !== i && !allowed(selected, i));
           b.classList.toggle('v-target', selected !== null && !b.disabled && selected !== i);
           b.setAttribute('aria-pressed', String(selected === i));
-          if (selected !== null && !b.disabled) b.append(icon(selected === i ? 'Check' : 'ArrowLeftRight'));
+          if (selected === i) b.append(icon('Check'));
           b.title = names[i];
         }
         list.querySelectorAll('.v-lock').forEach((b, i) => {
@@ -425,10 +580,29 @@ window.TeamUI = (() => {
           );
         refresh();
       }
-      const sorters = [];
+      function moveTeam(a, b) {
+        if (a === b || locked(a) || locked(b)) return;
+        undo = structuredClone(team.pairs);
+        [team.pairs[a], team.pairs[b]] = [team.pairs[b], team.pairs[a]];
+        selected = null;
+        paint();
+      }
       team.pairs.forEach((pair, i) => {
         const row = el('div', 'v-pair');
-        row.append(el('small', '', String(i + 1)));
+        const handle = button(String(i + 1), () => {
+          if (typeof selected === 'string' && selected !== String(i)) moveTeam(+selected, i);
+          else {
+            selected = selected === String(i) ? null : String(i);
+            paint();
+          }
+        }, null, 'v-button v-team-number');
+        handle.dataset.team = i;
+        handle.title = 'Team ' + (i + 1);
+        handle.setAttribute('aria-label', handle.title);
+        handle.prepend(grip());
+        draggable(handle, '.v-pair', hit => !locked(+hit.dataset.team), hit => moveTeam(i, +hit.dataset.team));
+        row.dataset.team = i;
+        row.append(handle);
         pair.forEach((_, j) => {
           const id = i * 2 + j;
           const b = button(
@@ -443,6 +617,7 @@ window.TeamUI = (() => {
             'v-partner',
           );
           b.dataset.slot = id;
+          draggable(b, '.v-partner', hit => allowed(id, +hit.dataset.slot), hit => swap(id, +hit.dataset.slot));
           buttons.push(b);
           if (j) row.append(el('span', 'v-and', '&'));
           row.append(b);
@@ -461,31 +636,7 @@ window.TeamUI = (() => {
           ),
         );
         list.append(row);
-        if (matchMedia('(pointer:fine)').matches)
-          sorters.push(
-            new Sortable(row, {
-              swap: true,
-              group: 'partners',
-              draggable: '.v-partner',
-              filter: ':disabled',
-              animation: 140,
-              swapClass: 'v-hover',
-              onMove: (e) =>
-                e.related.matches('.v-partner') && allowed(+e.dragged.dataset.slot, +e.related.dataset.slot),
-              onEnd: (e) => {
-                const a = +e.item.dataset.slot,
-                  b = Number(e.swapItem?.dataset.slot);
-                for (const [k, row] of Array.from(list.children).entries()) {
-                  const and = row.querySelector('.v-and');
-                  row.insertBefore(buttons[2 * k], and);
-                  row.insertBefore(buttons[2 * k + 1], row.lastChild);
-                }
-                if (Number.isInteger(b)) swap(a, b);
-              },
-            }),
-          );
       });
-      root.cleanup = () => sorters.forEach((s) => s.destroy());
       const inputs = el('div', 'v-time');
       for (const [key, label] of [
         ['courts', t('Banen', 'Courts')],
@@ -501,7 +652,30 @@ window.TeamUI = (() => {
           }),
         );
       }
-      main.append(inputs);
+      const format = el('div', 'v-segments');
+      const explain = el('p', 'v-tip');
+      function updateFormat() {
+        Array.from(format.children).forEach((b, i) => b.setAttribute('aria-pressed', String(!!team.mexicano === !!i)));
+        explain.hidden = !team.mexicano;
+        explain.textContent = t('We loten ronde 1. Daarna speelt de nummer 1 tegen 2, de nummer 3 tegen 4, enzovoort.',
+          'Round 1 is random. After that, teams face their neighbours in the standings.');
+      }
+      for (const mexicano of [false, true]) {
+        format.append(button(mexicano ? 'Team Mexicano' : t('Vast schema', 'Fixed schedule'), () => {
+          if (!!team.mexicano === mexicano) return;
+          const previous = { scoring: team.scoring, unit: team.unit, minutes: team.minutes, rounds: team.rounds };
+          const { scoring = 'total', unit = 'points', minutes = 0, rounds = 0 } = team.otherSettings || {};
+          Object.assign(team, { scoring, unit, minutes, rounds });
+          team.otherSettings = previous;
+          team.mexicano = mexicano;
+          updateFormat();
+          drawOptions();
+          rules();
+          refresh();
+        }, null, 'v-format'));
+      }
+      updateFormat();
+      main.append(format, explain, inputs);
       const advanced = el('details', 'v-advanced');
       advanced.append(el('summary', '', t('Extra instellingen', 'Extra settings')));
       const courtGroup = el('fieldset', 'toss-court-numbers');
@@ -578,8 +752,14 @@ window.TeamUI = (() => {
       main.append(settings, advanced);
       paint();
     }
-    footer.append(info, next);
-    if (first) renderPlayers();
+    footer.append(info);
+    if (first && !building && !rating) {
+      const actions = el('div', 'v-build-actions');
+      actions.append(manual, next);
+      footer.append(actions);
+    } else footer.append(next);
+    if (building) renderDraft();
+    else if (first) renderPlayers();
     else renderPairs();
     refresh();
   }
@@ -642,7 +822,18 @@ window.TeamUI = (() => {
           ),
       ),
     );
-    if (team.finals !== 'none' && !team.seeds) {
+    if (Tournament.pending(s)) {
+      const n = pool.endRound + 1;
+      const btn = button(t('Ronde ' + n + ' indelen', 'Draw round ' + n), () => {
+        if (Tournament.nextMexicano(s)) render(n);
+      }, 'ChevronRight', 'v-primary');
+      btn.disabled = !pool.rounds.every(r => Tournament.complete(s, r));
+      card.append(btn);
+      if (btn.disabled) {
+        const missing = pool.rounds.find(r => !Tournament.complete(s, r));
+        card.append(el('small', '', t('Vul alle uitslagen in van ronde ', 'Complete the scores for round ') + missing.round + '.'));
+      }
+    } else if (team.finals !== 'none' && !team.seeds) {
       const btn = button(
         t('Finales indelen', 'Create finals'),
         () => {
@@ -656,7 +847,7 @@ window.TeamUI = (() => {
       if (btn.disabled)
         card.append(el('small', '', t('Vul eerst alle uitslagen in.', 'Complete all scores first.')));
     }
-    const last = pool.endRound + Number(team.finals !== 'none' && !team.seeds);
+    const last = pool.endRound + Number(Tournament.pending(s) || (team.finals !== 'none' && !team.seeds));
     if (cut() <= last)
       card.append(
         button(
