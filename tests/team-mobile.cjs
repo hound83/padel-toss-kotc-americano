@@ -27,8 +27,11 @@ async function mobile(t, width = 390, password) {
     await browser.close();
     assert.deepEqual(errors, []);
   });
-  async function open(url = origin) {
+  const tls = Boolean(password && process.env.PADEL_WEBKIT);
+  const site = tls ? await require('./https-loopback.cjs')(t, origin) : origin;
+  async function open(url = site) {
     const p = await browser.newPage({
+      ignoreHTTPSErrors: tls,
       viewport: { width, height: 844 },
       hasTouch: true,
       isMobile: true,
