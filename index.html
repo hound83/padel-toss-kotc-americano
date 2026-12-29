@@ -1162,6 +1162,19 @@
   table.playcount-table .out-tag-pc{ font-family:var(--font-mono); font-size:var(--fs-2xs); color:var(--coral); margin-left:6px; }
   table.playcount-table .added-tag{ font-family:var(--font-mono); font-size:var(--fs-2xs); color:var(--ball-dark); margin-left:6px; }
 
+  [data-session-settings][hidden],.session-settings [hidden],.session-settings p:empty{display:none;}
+  .session-settings{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
+  .session-settings p{font-size:14px;line-height:1.45;color:var(--ink-soft);margin:0;}
+  .session-settings p[role=alert]{color:var(--danger,#a52d25);}
+  .session-settings label{font-size:14px;font-weight:700;cursor:pointer;}
+  .session-check,.session-field:has(input){display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;}
+  .session-check{padding-inline:10px;border-radius:10px;background:var(--mist);}
+  .session-check input{flex:none;width:21px;height:21px;accent-color:var(--teal-900);}
+  .session-field{display:grid;gap:4px;}
+  .session-field select,.session-field input{min-width:0;font:inherit;font-weight:500;font-size:16px;min-height:44px;padding:8px;border-radius:8px;border:1px solid var(--line);background:white;color:var(--ink);}
+  .session-field input{width:80px;text-align:center;}
+  .session-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+  .session-actions button{flex:1;min-height:44px;padding-inline:8px;}
   .action-bar{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
   .action-bar > .btn,.action-menu summary{padding:9px 16px;min-height:44px;}
   .action-menu{position:relative;max-width:100%;}
@@ -1571,6 +1584,7 @@
     <div class="koc-actions action-bar">
       <button class="btn btn-primary" id="kocRoll" type="button" data-i18n="kocRoll">🎲 Genereer startindeling</button>
       <button class="btn btn-ghost" id="kocPresent" type="button" data-i18n="presentBtn">Presentatiemodus</button>
+      <button class="btn btn-ghost" type="button" id="kocSessionOptions" data-session-settings data-i18n="sessionSettings" aria-haspopup="dialog"></button>
       <details class="action-menu">
         <summary class="btn btn-ghost" data-i18n="moreOptions">Meer opties</summary>
         <div class="action-menu-items">
@@ -1697,6 +1711,7 @@
       <button class="btn btn-primary" type="button" id="rerollBtn" data-i18n="rerollBtn">Opnieuw loten</button>
       <button class="btn btn-ghost" id="teamStandings" type="button" hidden></button>
       <button class="btn btn-ghost" id="presentBtn" data-i18n="presentBtn">Presentatiemodus</button>
+      <button class="btn btn-ghost" type="button" id="sessionOptions" data-session-settings data-i18n="sessionSettings" aria-haspopup="dialog"></button>
       <details class="action-menu">
         <summary class="btn btn-ghost" data-i18n="moreOptions">Meer opties</summary>
         <div class="action-menu-items">
@@ -2026,6 +2041,7 @@
       kocServiceC: "Tweede speler van het duo dat de Spaanse toss won.",
       kocServiceD: "Tweede speler van het andere duo.",
       kocServiceRepeat: "Herhaal de servicevolgorde. Bij een gelijke stand na afloop van de speeltijd volgt één beslissend punt.",
+      sessionSettings: "Sessie-instellingen",
       timerSettingsTitle: "Rondeklok",
       timerOn: "Aan",
       timerOff: "Uit",
@@ -2372,6 +2388,7 @@
       kocServiceC: "Second player from the pair that won the Spanish toss.",
       kocServiceD: "Second player from the other pair.",
       kocServiceRepeat: "Then repeat this order. If tied when time runs out, play one more point to decide the match.",
+      sessionSettings: "Session settings",
       timerSettingsTitle: "Round clock",
       timerOn: "On",
       timerOff: "Off",
@@ -3060,6 +3077,7 @@
     var round = currentKocRound();
     refreshKocLinks(k,round);
     ['kocPrint','kocPdf'].forEach(function(id){document.getElementById(id).disabled = !k.assignment || !!kocDuplicateIndices().length;});
+    document.getElementById('kocSessionOptions').hidden = !k.assignment;
     document.getElementById('kocEditDetails').hidden = !k.assignment;
     renderGuidedKoc(round);
     paintRoundClocks();
@@ -8251,6 +8269,135 @@
     });
     root.appendChild(group);
   }
+
+  // Only commit these fields on submit. A live refresh replaces state and
+  // invalidates the draft, so a new score can never be silently reinterpreted.
+  function openSessionSettings(){
+    const opened = state, koc = state.format === 'koc';
+    const team = state.format === 'team' ? state.team : null;
+    const timer = roundTimer(), tr = editText;
+    const dialog = PlannerUI.dialog(t('sessionSettings'));
+    const form = liveElement('form','session-settings');
+    dialog.append(form);
+    const note = text => form.appendChild(liveElement('p','',text));
+    if (PadelSessions.closed?.()){
+      note(tr('Deze sessie is beëindigd.','This session has ended.'));
+      return;
+    }
+    note(tr('Je indeling, uitslagen en gedeelde links blijven behouden.',
+      'Your draw, results and shared links stay intact.'));
+    function field(name,label,type,value,options){
+      const row = liveElement('label',type==='checkbox'?'session-check':'session-field');
+      const input = liveElement(options?'select':'input');
+      input.name = name;
+      if (options){
+        for (const [key,title] of options) input.add(new Option(title,key));
+      } else input.type = type;
+      row.append(label,input);
+      if (type==='checkbox') input.checked = value;
+      else input.value = value;
+      form.append(row);
+      return input;
+    }
+    const enabled = field('enabled',t('timerSettingsTitle'),'checkbox',timer.enabled);
+    enabled.setAttribute('role','switch');
+    const play = field('play',t('timerPlay'),'number',timer.play);
+    play.required = true;
+    play.min = 1;
+    play.max = team ? 99 : 240;
+    const plan = koc ? null : state.tossPlan;
+    if (team){
+      const booking = Tournament.plan(team.pairs.length*2,state.courts,team);
+      play.max = Math.min(99,Math.floor(booking.available/(state.rounds+booking.finals)));
+    } else if (plan?.startTime && plan.endTime){
+      const available = Tournament.time(plan.endTime)-Tournament.time(plan.startTime);
+      play.max = Math.min(240,Math.floor(available/state.totalRoundsPlanned));
+    }
+    if (!koc && Number(play.max)>0 && Number(play.max)<(team?99:240)){
+      note(tr('Maximaal ','Up to ')+play.max+tr(' min per ronde binnen je reservering.',' min per round within your booking.'));
+    }
+    const gaps = [...new Set([0,30,60,120,180,300,timer.gap])].sort((a,b)=>a-b);
+    const gap = field('gap',tr('Wisseltijd','Changeover'),'select',timer.gap,
+      gaps.map(n=>[n,!n?t('timerOff'):n%60?n+' s':n/60+' min']));
+    const auto = field('auto',tr('Volgende ronde automatisch','Auto-start next round'),'checkbox',timer.auto);
+    const hint = note(tr('Wisseltijd valt binnen de rondeduur. Een gestarte klok houdt de resterende tijd.',
+      'Changeover is included. A started clock keeps its remaining time.'));
+    function toggle(){
+      gap.parentElement.hidden = auto.parentElement.hidden = hint.hidden = !enabled.checked;
+      play.parentElement.hidden = koc && !enabled.checked;
+    }
+    enabled.onchange = toggle;
+    toggle();
+
+    let unit, scoring;
+    const locked = liveHasScore();
+    if (!koc && state.format!=='toss' && state.pools.some(p=>p.resultsEnabled)){
+      unit = field('unit',t('scoringChoice'),'select',scoreMode(),
+        [['points',t('scoringPoints')],['games',t('scoringGames')]]);
+      unit.disabled = locked;
+      if (team){
+        scoring = field('scoring',tr('Teamklassement','Team standings'),'select',team.scoring,
+          [['total',tr('Totaalscore','Total score')],['match',tr('Winst 3 · gelijk 1 · verlies 0','Win 3 · draw 1 · loss 0')]]);
+        scoring.disabled = locked;
+      }
+      if (locked) note(tr('De telling staat vast omdat er al scores zijn ingevuld.',
+        'Scoring is locked because scores have been entered.'));
+    } else if (koc && state.koc.guided){
+      note(tr('King of the Court telt punten. Bij gelijkspel speel je één extra punt.',
+        'King of the Court counts points. Play one extra point to break a tie.'));
+    }
+    const error = note('');
+    error.setAttribute('role','alert');
+    const actions = liveElement('div','session-actions');
+    const cancel = PlannerUI.button(tr('Annuleren','Cancel'),()=>dialog.close(),null,'btn btn-ghost');
+    const save = liveElement('button','btn btn-primary',tr('Opslaan','Save'));
+    save.type = 'submit';
+    actions.append(cancel,save);
+    form.append(actions);
+    form.onsubmit = event=>{
+      event.preventDefault();
+      if (opened!==state || PadelSessions.closed?.() || locked!==liveHasScore()){
+        error.textContent = tr('De sessie is intussen gewijzigd. Sluit dit venster en open de instellingen opnieuw.',
+          'The session changed. Close this window and reopen settings.');
+        save.disabled = true;
+        return;
+      }
+      const minutes = play.valueAsNumber, seconds = Number(gap.value);
+      if (enabled.checked && seconds>=minutes*60){
+        error.textContent = tr('Kies een wisseltijd korter dan de ronde.','Choose a changeover shorter than the round.');
+        return;
+      }
+      const durationChanged = minutes!==timer.play;
+      const slotChanged = durationChanged || seconds!==timer.gap;
+      const turnOn = enabled.checked && !timer.enabled;
+      if (unit && !locked){
+        state.scoreMode = unit.value;
+        if (team) Object.assign(team,{unit:unit.value,scoring:scoring.value});
+      }
+      Object.assign(timer,{enabled:enabled.checked,play:minutes,gap:seconds,auto:auto.checked});
+      if (team){
+        Object.assign(team,{timer:timer.enabled,gap:timer.gap,auto:timer.auto});
+        if (durationChanged) team.minutes = minutes;
+      }
+      if (!koc && durationChanged) tossSessionSettings().roundMinutes = minutes;
+      if (!timer.enabled) timer.clock = PadelRounds.changeClock(timer.clock,'pause',CourtClock.now());
+      const target = koc ? currentKocRound()?.number || 1 : liveCurrentRound();
+      if (turnOn && (timer.round!==target || !timer.clock.started || !PadelRounds.remainingMillis(timer.clock,CourtClock.now()))){
+        prepareRoundClock(target,true);
+      } else if (slotChanged && !timer.clock.started){
+        timer.clock = PadelRounds.slotClock(timer,koc || timer.round<plannedLimit());
+      }
+      if (koc) renderRoundSettings();
+      else {renderMeta();renderSchedule();renderLeaderboard();}
+      renderRoundRules();
+      paintRoundClocks(true);
+      writeAutosave();
+      dialog.close();
+    };
+  }
+  document.querySelectorAll('[data-session-settings]').forEach(button=>{
+    button.addEventListener('click',openSessionSettings);
+  });
 
   function renderRoundSettings(){
     var koc = state.format === 'koc';

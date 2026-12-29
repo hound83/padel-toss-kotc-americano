@@ -2,9 +2,9 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { chromium, webkit } = require('playwright');
 
-async function mobile(t, width = 390) {
+async function mobile(t, width = 390, password) {
   const { localSessionApp } = await import('../sessions/local.mjs');
-  const app = await localSessionApp();
+  const app = await localSessionApp(':memory:', password);
   const server = http.createServer(async (req, res) => {
     const headers = new Headers(req.headers);
     const body = ['GET', 'HEAD'].includes(req.method) ? null : req;

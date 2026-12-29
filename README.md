@@ -106,6 +106,8 @@ Als de baanindeling groter is dan het scherm, verdeelt de presentatie de kaarten
 
 ### Rondeklok en speelregels
 
+Open een bestaand schema via **Beheer → Open planner → Sessie-instellingen**. Pas de rondeklok, duur, wisseltijd en automatisch starten aan. Bij een gestarte klok blijft de resterende tijd staan. De rondeduur geldt voor alle tijdvakken vanaf de geplande starttijd. Voor de eerste score kun je bij Americano en groepen met uitslagen wisselen tussen punten en games. Bij een teamtoernooi, inclusief Team Mexicano, kies je ook hoe het klassement telt. **Opslaan** behoudt de ingedeelde rondes, uitslagen en bestaande kijk- en scorelinks.
+
 - Bij gewone Toss spreken spelers de telling zelf af. De gebruikelijke padeltelling is een optie. Gesplitste Toss en Americano bieden een instelling voor de score-invoer. Het schema toont de gekozen eenheid bij wedstrijden met score-invoer.
 - Open **Speelverdeling bekijken** boven het schema voor het aantal wedstrijden per speler, opeenvolgende rustbeurten en terugkerende duo’s.
 - **Rondeklok (4.1)** gebruikt de rondeduur van het schema. Bij King of the Court kies je de duur bij de klok. Een losse wijziging in mm:ss of ±1 minuut geldt alleen voor de lopende klok. Start de eerste ronde zelf. Tik op het uitvouwpictogram voor een groot scorebord. De klok wordt oranje bij twee minuten, koraalrood bij dertig seconden en toont **Tijd om** op nul.
