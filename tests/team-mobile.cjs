@@ -2,9 +2,9 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { chromium, webkit } = require('playwright');
 
-async function mobile(t, width = 390) {
+async function mobile(t, width = 390, password) {
   const { localSessionApp } = await import('../sessions/local.mjs');
-  const app = await localSessionApp();
+  const app = await localSessionApp(':memory:', password);
   const server = http.createServer(async (req, res) => {
     const headers = new Headers(req.headers);
     const body = ['GET', 'HEAD'].includes(req.method) ? null : req;
@@ -27,8 +27,11 @@ async function mobile(t, width = 390) {
     await browser.close();
     assert.deepEqual(errors, []);
   });
-  async function open(url = origin) {
+  const tls = Boolean(password && process.env.PADEL_WEBKIT);
+  const site = tls ? await require('./https-loopback.cjs')(t, origin) : origin;
+  async function open(url = site) {
     const p = await browser.newPage({
+      ignoreHTTPSErrors: tls,
       viewport: { width, height: 844 },
       hasTouch: true,
       isMobile: true,
