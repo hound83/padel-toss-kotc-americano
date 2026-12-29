@@ -5,10 +5,10 @@
   else root.Tournament = factory();
 })(globalThis, function () {
   'use strict';
-  function shuffled(list) {
+  function shuffled(list, random = Math.random) {
     const copy = list.slice();
     for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(random() * (i + 1));
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
@@ -223,22 +223,44 @@
   function pending(state) {
     return !!state.team?.mexicano && !state.team.seeds && state.pools[0]?.rounds.length < state.rounds;
   }
-  // Draw only from confirmed results. First priority is equal playing time,
-  // then longest wait. The eligible teams face their neighbours in the table.
+  // The random opening draw is already present in every saved session.
+  // Reuse it as the lottery for equal playing time, without storing a second
+  // draw. Later court order is based on scores and must never break rest ties.
+  function restSchedule(state) {
+    const pool = state.pools[0], size = state.team.pairs.length;
+    const seats = 2 * Math.min(state.courts, Math.floor(size / 2));
+    if (!state.team.mexicano || seats === size || !pool?.rounds.length) return [];
+    let seed = 2166136261;
+    for (const court of pool.rounds[0].courts)
+      for (const id of court.ids) seed = Math.imul(seed ^ (id + 1), 16777619);
+    const order = shuffled(Array.from({length:size}, (_,i)=>i), () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    });
+    const played = Array(size).fill(0), last = Array(size).fill(0);
+    const rests = [];
+    for (let i = 0; i < state.rounds; i++) {
+      // Replay every published round, even one drawn by an older planner.
+      // For the future, prioritise fewer games and then the longest wait.
+      const existing = pool.rounds[i];
+      const active = new Set(existing ? existing.courts.flatMap(c=>c.ids) :
+        order.slice().sort((a,b)=>played[a]-played[b] || last[a]-last[b]).slice(0,seats));
+      for (const id of active) {
+        played[id]++;
+        last[id] = i+1;
+      }
+      rests.push(order.filter(id=>!active.has(id)).sort((a,b)=>a-b));
+    }
+    return rests;
+  }
+
+  // The standings decide opponents only after the rest rotation is fixed.
   function nextMexicano(state) {
     if (!pending(state)) return false;
     const pool = state.pools[0];
     if (!pool.rounds.every(rd => complete(state, rd))) return false;
-    const last = new Map();
-    for (const rd of pool.rounds)
-      for (const c of rd.courts)
-        for (const id of c.ids) last.set(id, rd.round);
-    const { rows } = ranking(state);
-    const seats = 2 * Math.min(state.courts, Math.floor(rows.length / 2));
-    const queue = rows.slice().sort((a,b) => a.played - b.played ||
-      (last.get(a.id) || 0) - (last.get(b.id) || 0));
-    const eligible = new Set(queue.slice(0, seats));
-    const ids = rows.filter(row => eligible.has(row)).map(row => row.id);
+    const resting = new Set(restSchedule(state)[pool.rounds.length]);
+    const ids = ranking(state).rows.filter(row => !resting.has(row.id)).map(row => row.id);
     const matches = [];
     for (let i = 0; i < ids.length; i += 2) matches.push(ids.slice(i, i + 2));
     pool.rounds.push(round(state.team.pairs, matches, pool.rounds.length + 1));
@@ -341,5 +363,5 @@
       )
     );
   }
-  return { draw, plan, fixtures, round, ranking, board, pending, nextMexicano, addFinals, complete, validDraft, valid, time };
+  return { draw, plan, fixtures, round, ranking, board, pending, restSchedule, nextMexicano, addFinals, complete, validDraft, valid, time };
 });

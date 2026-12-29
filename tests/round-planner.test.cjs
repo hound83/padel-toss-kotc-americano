@@ -329,3 +329,76 @@ test('Team Mexicano balances rest and keeps teams intact across repeats and odd 
     assert.equal(tournament.board(s).title,'Eindstand');
   }
 });
+
+test('Nine pairs on four courts: one fixed lottery for six rests regardless of results or scoring',()=>{
+  const base=mexicano(9,4,6);
+  base.pools[0].rounds[0]=tournament.round(base.team.pairs,[[4,1],[5,7],[0,2],[8,3]],1);
+  const original=structuredClone(base);
+  const rests=tournament.restSchedule(base);
+  assert.deepEqual(base,original);
+  assert.equal(rests.length,6);
+  assert.deepEqual(rests[0],[6]);
+  assert.equal(new Set(rests.flat()).size,6);
+  for(const scoring of ['match','total']) for(const reverse of [false,true]){
+    let s=structuredClone(base);
+    s.team.scoring=scoring;
+    for(let i=1;i<=6;i++){
+      const rd=s.pools[0].rounds.at(-1);
+      assert.deepEqual(rd.resting,s.team.pairs[rests[i-1][0]]);
+      for(const c of rd.courts){
+        const high=16+c.courtIndex,low=32-high;
+        s.scores['main-'+c.courtIndex+'-'+i]=reverse?{t1:low,t2:high}:{t1:high,t2:low};
+      }
+      assert.deepEqual(tournament.restSchedule(s),rests);
+      if(i===6)break;
+      const drawn=structuredClone(s.pools[0].rounds);
+      const active=tournament.ranking(s).rows.map(r=>r.id).filter(id=>!rests[i].includes(id));
+      assert.ok(tournament.nextMexicano(s));
+      assert.deepEqual(s.pools[0].rounds.at(-1).courts.flatMap(c=>c.ids),active);
+      assert.deepEqual(s.pools[0].rounds.slice(0,i),drawn);
+      s=JSON.parse(JSON.stringify(s));
+      assert.deepEqual(tournament.restSchedule(s),rests);
+    }
+    const result=tournament.ranking(s);
+    assert.ok(result.average);
+    assert.deepEqual(result.rows.map(r=>r.played).sort(),[5,5,5,5,5,5,6,6,6]);
+    for(const row of result.rows) assert.equal(row.value,row.points/row.played);
+  }
+});
+
+test('Published legacy rounds, including different rests, stay fixed after substitution or score correction',()=>{
+  const s=mexicano(9,4,6),pool=s.pools[0];
+  const plan=tournament.restSchedule(s);
+  const legacyRest=plan[2][0];
+  const active=ids(9).filter(id=>id!==legacyRest);
+  pool.rounds.push(tournament.round(s.team.pairs,Array.from({length:4},(_,i)=>active.slice(2*i,2*i+2)),2));
+  pool.endRound=2;
+  for(const rd of pool.rounds)for(const c of rd.courts)s.scores['main-'+c.courtIndex+'-'+rd.round]={t1:20,t2:12};
+  const fixed=structuredClone(pool.rounds);
+  const revised=tournament.restSchedule(s);
+  assert.deepEqual(revised.slice(0,2),[plan[0],[legacyRest]]);
+  assert.equal(new Set(revised.flat()).size,6);
+  s.scores['main-1-1']={t1:9,t2:23};
+  s.team.pairs[revised[2][0]][0]='Invaller';
+  assert.ok(tournament.nextMexicano(s));
+  assert.deepEqual(tournament.restSchedule(s),revised);
+  assert.deepEqual(pool.rounds.slice(0,2),fixed);
+  assert.ok(pool.rounds[2].resting.includes('Invaller'));
+});
+
+test('Rest rotations fill courts, limit the play gap to one and avoid consecutive rests where possible',()=>{
+  for(let n=2;n<=48;n++)for(let courts=2;courts<=12;courts++){
+    const s=mexicano(n,courts,2*n);
+    const seats=Math.min(2*courts,n-n%2),counts=Array(n).fill(0);
+    const plan=tournament.restSchedule(s);
+    if(seats===n){assert.deepEqual(plan,[]);continue;}
+    for(const [i,rest] of plan.entries()){
+      assert.equal(rest.length,n-seats);
+      assert.equal(new Set(rest).size,rest.length);
+      if(i && seats*2>=n)assert.ok(rest.every(id=>!plan[i-1].includes(id)));
+      for(const id of rest) counts[id]++;
+      assert.ok(Math.max(...counts)-Math.min(...counts)<=1);
+    }
+    assert.ok(counts.every(x=>x===2*(n-seats)));
+  }
+});

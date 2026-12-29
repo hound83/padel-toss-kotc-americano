@@ -51,6 +51,21 @@ function guest(row,link){
   const {state,view,planning}=JSON.parse(row.document);
   view.format=state.format;
   if(planning)view.playDate=planning.date;
+  // Compute on read for existing links too. Never publish future fixtures,
+  // internal team IDs or a player's name outside the current public roster.
+  if(!row.closed && state.format==='team' && state.team?.mexicano){
+    const rests=Tournament.restSchedule(state);
+    if(rests.length){
+      const byPlayer=Object.create(null);
+      rests.forEach((ids,i)=>{
+        const names=state.pools[0].rounds[i]?.resting || ids.flatMap(id=>state.team.pairs[id]);
+        for(const name of names){
+          if(Object.hasOwn(view.playerIds,name)) (byPlayer[view.playerIds[name]] ??= []).push(i+1);
+        }
+      });
+      view.restRounds=byPlayer;
+    }
+  }
   for(const rd of view.rounds)for(const match of rd.rows){
     if(row.closed || link.role==='view' || (link.role==='personal' && !match.teams.flat().some(n=>view.playerIds[n]===link.player))) delete match.ticket;
   }

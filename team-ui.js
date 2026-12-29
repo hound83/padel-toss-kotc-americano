@@ -657,8 +657,8 @@ window.TeamUI = (() => {
       function updateFormat() {
         Array.from(format.children).forEach((b, i) => b.setAttribute('aria-pressed', String(!!team.mexicano === !!i)));
         explain.hidden = !team.mexicano;
-        explain.textContent = t('We loten ronde 1. Daarna speelt de nummer 1 tegen 2, de nummer 3 tegen 4, enzovoort.',
-          'Round 1 is random. After that, teams face their neighbours in the standings.');
+        explain.textContent = t('We loten ronde 1 en de rustbeurten. Daarna bepaalt de stand wie van de beschikbare koppels tegen elkaar spelen.',
+          'Round 1 and rest turns are drawn together. Available teams then face their neighbours in the standings.');
       }
       for (const mexicano of [false, true]) {
         format.append(button(mexicano ? 'Team Mexicano' : t('Vast schema', 'Fixed schedule'), () => {
@@ -772,6 +772,7 @@ window.TeamUI = (() => {
     const card = el('section', render ? 'v-board' : 'live-board'),
       table = el('table');
     root.style.display = '';
+    const restOpen = !!root.querySelector('.v-rest[open]');
     root.replaceChildren(card);
     card.append(el('h3', '', Tournament.board(s).title), table);
     const head = table.createTHead().insertRow();
@@ -822,6 +823,31 @@ window.TeamUI = (() => {
           ),
       ),
     );
+    if (team.mexicano && Tournament.restSchedule) {
+      const rests = Tournament.restSchedule(s);
+      if (rests.length) {
+        const panel = el('details', 'v-rest');
+        panel.open = restOpen;
+        const summary = el('summary', '', t('Rustschema', 'Rest schedule'));
+        const list = el('ol');
+        rests.forEach((ids, i) => {
+          const line = el('li');
+          const label = t('Ronde ', 'Round ') + (i + 1);
+          // Earlier rounds retain the names used before a substitution.
+          const names = pool.rounds[i]?.resting || ids.flatMap(id=>team.pairs[id]);
+          const pairs = [];
+          for (let k=0; k<names.length; k+=2) pairs.push(names.slice(k,k+2).join(' & '));
+          line.append(el('strong','',label),el('span','',pairs.join(' · ')));
+          if (i===pool.endRound) {
+            line.className = 'v-rest-next';
+            summary.append(el('span','',label+' · '+pairs.join(' · ')));
+          }
+          list.append(line);
+        });
+        panel.append(summary, list);
+        card.append(panel);
+      }
+    }
     if (Tournament.pending(s)) {
       const n = pool.endRound + 1;
       const btn = button(t('Ronde ' + n + ' indelen', 'Draw round ' + n), () => {
