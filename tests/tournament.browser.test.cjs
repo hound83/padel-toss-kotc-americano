@@ -1,50 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const http = require('node:http');
-const { chromium, webkit } = require('playwright');
-
-async function mobile(t, width = 390) {
-  const { localSessionApp } = await import('../sessions/local.mjs');
-  const app = await localSessionApp();
-  const server = http.createServer(async (req, res) => {
-    const headers = new Headers(req.headers);
-    const body = ['GET', 'HEAD'].includes(req.method) ? null : req;
-    const response = await app.fetch(
-      new Request(origin + req.url, { method: req.method, headers, body, duplex: 'half' }),
-    );
-    res.writeHead(response.status, Object.fromEntries(response.headers));
-    res.end(Buffer.from(await response.arrayBuffer()));
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const origin = 'http://127.0.0.1:' + server.address().port;
-  t.after(() => {
-    server.closeAllConnections();
-    server.close();
-    app.close();
-  });
-  const browser = await (process.env.PADEL_WEBKIT ? webkit : chromium).launch();
-  const errors = [];
-  t.after(async () => {
-    await browser.close();
-    assert.deepEqual(errors, []);
-  });
-  async function open(url = origin) {
-    const p = await browser.newPage({
-      viewport: { width, height: 844 },
-      hasTouch: true,
-      isMobile: true,
-      locale: 'nl-NL',
-    });
-    p.setDefaultTimeout(5500);
-    p.on('pageerror', (e) => errors.push(e.message));
-    await p.goto(url);
-    return p;
-  }
-  return { open };
-}
-async function fits(p) {
-  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No horizontal scrolling');
-}
+const { mobile, fits } = require('./team-mobile.cjs');
 test('Mobile A/B draw, lock, tap swap, substitute, final, sharing and privacy', async (t) => {
   const { open } = await mobile(t);
   const p = await open();

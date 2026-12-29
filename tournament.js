@@ -41,6 +41,11 @@
     const finals =
       settings.finals === 'none' ? 0 : settings.finals === 'top' ? 1 : Math.ceil(Math.floor(teams / 2) / courts);
     const available = time(settings.end) - time(settings.start);
+    if (settings.mexicano) {
+      const minutes = settings.minutes || 20;
+      const fit = Math.min(1000 - finals, Math.floor(available / minutes) - finals);
+      return { minutes, available, fit, rounds: settings.rounds || fit, finals, capacity };
+    }
     const minutes = settings.minutes || Math.max(10, Math.min(99, Math.floor(available / (complete + finals)) - 2));
     const fit = Math.floor(available / minutes) - finals;
     const rounds = settings.rounds || Math.min(complete, fit);
@@ -183,7 +188,8 @@
           row.diff += own - other;
           row.wins += Number(own > other);
           row.points += settings.scoring === 'total' ? own : own > other ? 3 : own === other ? 1 : 0;
-          h2h.set(id + '-' + c.ids[1 - i], own - other);
+          const key = id + '-' + c.ids[1 - i];
+          h2h.set(key, (h2h.get(key) || 0) + own - other);
         });
       }
     }
@@ -214,11 +220,36 @@
     }
     return { rows: ordered, average };
   }
+  function pending(state) {
+    return !!state.team?.mexicano && !state.team.seeds && state.pools[0]?.rounds.length < state.rounds;
+  }
+  // Draw only from confirmed results. First priority is equal playing time,
+  // then longest wait. The eligible teams face their neighbours in the table.
+  function nextMexicano(state) {
+    if (!pending(state)) return false;
+    const pool = state.pools[0];
+    if (!pool.rounds.every(rd => complete(state, rd))) return false;
+    const last = new Map();
+    for (const rd of pool.rounds)
+      for (const c of rd.courts)
+        for (const id of c.ids) last.set(id, rd.round);
+    const { rows } = ranking(state);
+    const seats = 2 * Math.min(state.courts, Math.floor(rows.length / 2));
+    const queue = rows.slice().sort((a,b) => a.played - b.played ||
+      (last.get(a.id) || 0) - (last.get(b.id) || 0));
+    const eligible = new Set(queue.slice(0, seats));
+    const ids = rows.filter(row => eligible.has(row)).map(row => row.id);
+    const matches = [];
+    for (let i = 0; i < ids.length; i += 2) matches.push(ids.slice(i, i + 2));
+    pool.rounds.push(round(state.team.pairs, matches, pool.rounds.length + 1));
+    pool.endRound = pool.rounds.length;
+    return true;
+  }
   function board(state) {
     const en = state.lang === 'en',
       { rows, average } = ranking(state);
     const done =
-      state.pools[0].rounds.every((r) => complete(state, r)) && (state.team.finals === 'none' || state.team.seeds);
+      !pending(state) && state.pools[0].rounds.every((r) => complete(state, r)) && (state.team.finals === 'none' || state.team.seeds);
     return {
       poolId: 'main',
       title: done ? (en ? 'Final standings' : 'Eindstand') : en ? 'Team standings' : 'Teamklassement',
@@ -229,7 +260,7 @@
   function addFinals(state) {
     const pool = state.pools[0],
       team = state.team;
-    if (team.seeds || team.finals === 'none' || !pool.rounds.every((r) => complete(state, r))) return false;
+    if (pending(state) || team.seeds || team.finals === 'none' || !pool.rounds.every((r) => complete(state, r))) return false;
     team.seeds = ranking(state).rows.map((r) => r.id);
     const limit = team.finals === 'top' ? 2 : team.seeds.length;
     const pairs = [];
@@ -238,6 +269,12 @@
       pool.rounds.push(round(team.pairs, pairs.splice(0, state.courts), pool.rounds.length + 1, true));
     pool.endRound = state.totalRoundsPlanned = pool.rounds.length;
     return true;
+  }
+  function validDraft(team, draft) {
+    return Array.isArray(draft) && draft.length * 2 <= team.players.length &&
+      draft.every(pair => Array.isArray(pair) && pair.length === 2 && pair.every((name, i) =>
+        team.players.some(p => p.name === name && (team.method !== 'groups' || p.group === i)))) &&
+      new Set(draft.flat()).size === draft.length * 2;
   }
   function valid(state) {
     const team = state?.team;
@@ -258,6 +295,7 @@
       !team.locked.every((i) => Number.isInteger(i) && i >= 0 && i < team.pairs.length)
     )
       return false;
+    if (team.draft !== undefined && (state.step !== 1 || !validDraft(team, team.draft))) return false;
     if (!state.pools.length && state.step !== 2) return true;
     const size = team.pairs.length;
     if (
@@ -277,6 +315,16 @@
     )
       return false;
     if (!state.pools.length) return true;
+    if (team.mexicano) {
+      const pool = state.pools[0];
+      if (!Number.isInteger(state.rounds) || state.rounds < 1 || state.rounds > 1000 ||
+          !Array.isArray(pool?.rounds) || pool.endRound !== pool.rounds.length ||
+          (team.seeds ? pool.endRound <= state.rounds : pool.endRound > state.rounds) ||
+          pool.rounds.some((r,i) => r?.round !== i + 1 || !!r.final !== (i >= state.rounds) ||
+            !Array.isArray(r.courts) || !r.courts.length ||
+            (!r.final && r.courts.length !== Math.min(state.courts, Math.floor(size / 2))) ||
+            new Set(r.courts.flatMap(c => c?.ids)).size !== 2 * r.courts.length)) return false;
+    }
     return (
       Number.isInteger(state.courts) &&
       state.courts >= 2 &&
@@ -293,5 +341,5 @@
       )
     );
   }
-  return { draw, plan, fixtures, round, ranking, board, addFinals, complete, valid, time };
+  return { draw, plan, fixtures, round, ranking, board, pending, nextMexicano, addFinals, complete, validDraft, valid, time };
 });

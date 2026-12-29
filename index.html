@@ -1414,7 +1414,7 @@
         <span class="mode-copy">
           <span class="fb-name" data-i18n="formatTeam">Teamtoernooi</span>
           <span class="fb-desc"><span data-i18n="teamDesc">Speel met vaste koppels voor de winst.</span>
-          <span data-i18n="teamDetail">Met teamklassement en optionele finales.</span></span>
+          <span data-i18n="teamDetail">Vast schema of Team Mexicano.</span></span>
           <span class="mode-link"><span data-i18n="teamAction">Kies Teamtoernooi</span><span class="arrow" aria-hidden="true">→</span></span>
         </span>
         <img class="mode-illustration" src="./assets/mode-team.svg" width="420" height="355" alt="" aria-hidden="true" decoding="async">
@@ -1815,9 +1815,10 @@
     <div class="share-footer"><button id="shareEnd" class="btn btn-ghost" type="button" data-i18n="endShare" hidden></button><button id="shareClose" class="btn btn-ghost" type="button" data-i18n="closeShare"></button></div>
   </dialog>
   <footer class="app-footer">
-    <span id="appVersion">v4.1.0</span>
+    <span id="appVersion">v4.2.0</span>
     <details><summary data-i18n="whatsNew">Wat is nieuw?</summary>
       <ul>
+        <li data-i18n="changeTeams"></li>
         <li data-i18n="changeV4"></li>
         <li data-i18n="changeIllustrations">Nieuwe baanillustraties, marineblauw/lime en een puntenscore van 26–6.</li>
         <li data-i18n="changeBulkNames">Slim namenplakpaneel met controle, spelersaantal aanpassen en ongedaan maken.</li>
@@ -2230,7 +2231,7 @@
       editRoundsPlayedLabel: 'Rondes al gespeeld',
       editRoundsPlayedOf: 'van de {n} rondes',
       formatHeading: 'Wat voor speelvorm?',
-      bookingError:'De rondes passen niet vóór de eindtijd. Verkort de rondes of wijzig de tijd.',kocSubstitute:'Invaller vanaf volgende ronde',changeV4:'Teamtoernooi, niveaugroepen bij Toss en Americano, invallers, Mijn baan en QR-codes.',formatTeam:'Teamtoernooi',teamDesc:'Speel met vaste koppels voor de winst.',teamDetail:'Met teamklassement en optionele finales.',teamAction:'Kies Teamtoernooi',oneGroup:'Eén groep',severalGroups:'Niveaugroepen',teamRulesTitle:'Spelregels teamtoernooi',teamRules:'Je speelt met je vaste partner tegen wisselende tegenstanders. Bij een ongelijk aantal wedstrijden tellen de gemiddelden. In een finale moet één team winnen.',
+      bookingError:'De rondes passen niet vóór de eindtijd. Verkort de rondes of wijzig de tijd.',kocSubstitute:'Invaller vanaf volgende ronde',changeTeams:'Koppel spelers door te slepen of te tikken. Bij Team Mexicano bepaalt de stand je volgende tegenstanders.',changeV4:'Teamtoernooi, niveaugroepen bij Toss en Americano, invallers, Mijn baan en QR-codes.',formatTeam:'Teamtoernooi',teamDesc:'Speel met vaste koppels voor de winst.',teamDetail:'Vast schema of Team Mexicano.',teamAction:'Kies Teamtoernooi',oneGroup:'Eén groep',severalGroups:'Niveaugroepen',teamRulesTitle:'Spelregels teamtoernooi',teamRules:'Je speelt met je vaste partner tegen wisselende tegenstanders. Bij een ongelijk aantal wedstrijden tellen de gemiddelden. In een finale moet één team winnen.',
       formatToss: 'Toss',
       formatTossDesc: 'Alleen een schema, geen uitslagen invullen',
       formatSplitToss: 'Gesplitste toss',
@@ -2576,7 +2577,7 @@
       editRoundsPlayedLabel: 'Rounds already played',
       editRoundsPlayedOf: 'of {n} rounds',
       formatHeading: 'What kind of format?',
-      bookingError:'Rounds exceed the booking. Shorten them or change the end time.',kocSubstitute:'Substitute from next round',changeV4:'Team tournament, skill groups under Toss and Americano, substitutions, My court and QR codes.',formatTeam:'Team tournament',teamDesc:'Play with the same partner throughout.',teamDetail:'Team standings and optional finals.',teamAction:'Choose Team tournament',oneGroup:'One group',severalGroups:'Skill groups',teamRulesTitle:'Team tournament rules',teamRules:'Stay with your partner and face different opponents. We use averages when match counts differ. A final must have a winner.',
+      bookingError:'Rounds exceed the booking. Shorten them or change the end time.',kocSubstitute:'Substitute from next round',changeTeams:'Drag or tap players to form teams. In Team Mexicano the standings decide your next opponents.',changeV4:'Team tournament, skill groups under Toss and Americano, substitutions, My court and QR codes.',formatTeam:'Team tournament',teamDesc:'Play with the same partner throughout.',teamDetail:'Fixed schedule or Team Mexicano.',teamAction:'Choose Team tournament',oneGroup:'One group',severalGroups:'Skill groups',teamRulesTitle:'Team tournament rules',teamRules:'Stay with your partner and face different opponents. We use averages when match counts differ. A final must have a winner.',
       formatToss: 'Toss',
       formatTossDesc: 'Just a schedule, no results to fill in',
       formatSplitToss: 'Split Toss',
@@ -5425,6 +5426,7 @@
     var courts = isKoc ? ensureKocRoster().courts : state.courts;
     var players = isKoc ? kocAttendees().length : state.playerCount;
     var parts = [];
+    if (state.format === 'team' && state.team?.mexicano) parts.push('Team Mexicano');
     if (state.format === 'splitToss'){
       players = 0;
       var groups = activeLevelIndexes().map(function(i){
@@ -5552,7 +5554,7 @@
     playcountToggleBtn.hidden=state.format==='team';
     const teamStandings=document.getElementById('teamStandings');
     teamStandings.hidden=state.format!=='team';
-    teamStandings.textContent=editText('Stand & finales','Standings & finals');
+    teamStandings.textContent=mexicanoPending() ? editText('Stand & volgende ronde','Standings & next round') : editText('Stand & finales','Standings & finals');
     teamStandings.onclick=()=>{
       const board=document.getElementById('boardCol');
       board.focus({preventScroll:true});board.scrollIntoView({block:'start'});
@@ -7215,7 +7217,7 @@
     if (state.format!=='koc' && state.tossPlan?.roundMinutes){
       const defaultClock=!restoredTimer.clock.started && restoredTimer.clock.initial===restoredTimer.play*60;
       restoredTimer.play=state.tossPlan.roundMinutes;
-      if(defaultClock)restoredTimer.clock=PadelRounds.slotClock(restoredTimer,restoredTimer.round<clockLimit());
+      if(defaultClock)restoredTimer.clock=PadelRounds.slotClock(restoredTimer,restoredTimer.round<plannedLimit());
     }
     presetCountsAutomatic = false;
     resetBulkNameTools();
@@ -7679,7 +7681,7 @@
     if (tools.hidden) return;
     prepareRoundClock(current,false);
     var label = tools.querySelector('.round-tools-label');
-    var text = tf('liveRoundLabel',{n:current,max:max});
+    var text = tf('liveRoundLabel',{n:current,max:plannedLimit()});
     if (label.textContent !== text) label.textContent = text;
     tools.dataset.round = String(current);
     tools.querySelector('[data-round-action="previous"]').disabled = current <= 1;
@@ -8029,7 +8031,7 @@
         state.format==='americano'?'formatAmericano':'formatToss');
     var kocRound = koc && currentKocRound();
     document.getElementById('liveSubtitle').textContent = kocRound ? tf('kocRoundTitle',{n:kocRound.number}) :
-      koc?t('liveKocSubtitle'):tf('livePlaying',{n:current,max:liveMaxRound()});
+      koc?t('liveKocSubtitle'):tf('livePlaying',{n:current,max:plannedLimit()});
     document.getElementById('liveKocActions').hidden = !kocRound;
     document.getElementById('liveScoreUnit').textContent = scoreMode() === 'games' && state.pools.some(function(pool){return pool.resultsEnabled;}) ? t('scoreUnitGames') : '';
     document.getElementById('liveKoc').hidden=!koc;
@@ -8387,7 +8389,10 @@
     } else if (state.format === 'team'){
       const team = state.team;
       if (!team) return;
-      line(t(key));
+      if (team.mexicano) line(editText(
+        'Je houdt dezelfde partner. De eerste ronde wordt geloot. Daarna spelen de hoogst geklasseerde beschikbare teams tegen elkaar, gevolgd door de volgende twee. Je kunt elkaar opnieuw treffen. Teams met minder wedstrijden krijgen voorrang. Bij ongelijke aantallen wedstrijden telt het gemiddelde.',
+        'Keep your partner. Round one is random. After that, the top two available teams play, then the next two, including possible rematches. Teams with fewer matches get priority. Unequal match counts use averages.'), 'Team Mexicano');
+      else line(t(key));
       line(team.scoring === 'total' ? editText('De eigen scores tellen op voor de teamstand.', 'Your scores add up for the team standings.') :
         editText('Winst levert 3 punten op, gelijkspel 1 en verlies 0.', 'A win earns 3 points, a draw 1 and a loss 0.'));
       line(t(team.unit === 'games' ? 'gamesRule' : 'pointsRule'));
@@ -8409,6 +8414,15 @@
     }
   }
 
+  function mexicanoPending(){
+    return state.format==='team' && Tournament.pending(state);
+  }
+  function plannedLimit(){
+    return mexicanoPending() ? state.rounds : liveMaxRound();
+  }
+  function guidedClock(timer){
+    return (state.format==='koc' && state.koc.guided) || (mexicanoPending() && timer.round===clockLimit());
+  }
   function clockLimit(){
     return state.format==='koc' ? 0 : liveMaxRound();
   }
@@ -8418,7 +8432,7 @@
     if (!force && (timer.round===round || (timer.clock.started && PadelRounds.remainingMillis(timer.clock,CourtClock.now())>0))) return;
     timer.round=round;
     timer.interval=false;
-    timer.clock=PadelRounds.slotClock(timer,state.format==='koc' || round<clockLimit());
+    timer.clock=PadelRounds.slotClock(timer,state.format==='koc' || round<plannedLimit());
     paintRoundClocks(true);
   }
 
@@ -8457,7 +8471,7 @@
   function clockSnapshot(timer){
     const {initial,remaining,deadline,started}=timer.clock;
     return {enabled:true,round:timer.round,play:timer.play,interval:timer.interval,gap:timer.gap,
-      auto:timer.auto,limit:clockLimit(),guided:!!(state.format==='koc'&&state.koc.guided),
+      auto:timer.auto,limit:clockLimit(),displayLimit:plannedLimit(),guided:!!guidedClock(timer),
       clock:{initial,remaining,deadline,started}};
   }
   function paintRoundClocks(syncDuration=false){
@@ -8467,7 +8481,7 @@
     if(!timer.enabled || !available || PadelSessions.closed?.()){
       CourtClock.render(roots,null);return;
     }
-    const limit=clockLimit(),guided=state.format==='koc' && state.koc.guided;
+    const limit=clockLimit(),guided=guidedClock(timer);
     const current=PadelRounds.advanceTimer(timer,CourtClock.now(),limit||Infinity,guided);
     if(current!==timer && !editSession && !document.getElementById('resumeOverlay')?.classList.contains('visible')){
       const moved=timer.round!==current.round;
@@ -8476,7 +8490,7 @@
       writeAutosave();
       syncDuration=true;
     }
-    CourtClock.render(roots,{...timer,limit,target:clockTargetRound()},state.lang==='en',clockAction,syncDuration);
+    CourtClock.render(roots,{...timer,limit,displayLimit:plannedLimit(),target:clockTargetRound()},state.lang==='en',clockAction,syncDuration);
   }
 
   function renderScheduleQuality(container){
@@ -8783,7 +8797,8 @@
     if(timer.enabled) snapshot.timer=clockSnapshot(timer);
     snapshot.currentRound=koc?(currentKocRound()?.number||1):liveCurrentRound();
     snapshot.finalsPending=state.format==='team' && state.team.finals!=='none' && !state.team.seeds;
-    snapshot.guided=!!(koc && state.koc.guided);
+    snapshot.guided=!!(koc && state.koc.guided) || mexicanoPending();
+    if(state.format==='team' && state.team.mexicano) snapshot.title='Team Mexicano';
     snapshot.entryMode=koc?'koc':scoreMode();
     return snapshot;
   }
@@ -8798,8 +8813,19 @@
     }catch{const d=PlannerUI.dialog('WhatsApp'),area=PlannerUI.el('textarea');area.value=text;area.rows=9;d.append(area);area.select()}
   };
   function teamCut(){return findCutRound(state.pools[0]);}
-  function teamRender(){
+  function teamRender(nextRound){
+    if (nextRound) {
+      const live=ensureLiveState();
+      live.round=live.autoFloor=nextRound;
+      const timer=roundTimer();
+      if (timer.enabled && timer.round<nextRound) {
+        const restart=timer.auto && timer.clock.started && timer.clock.deadline && PadelRounds.remainingMillis(timer.clock,CourtClock.now())<=0;
+        prepareRoundClock(nextRound,true);
+        if (restart) clockAction('start');
+      }
+    }
     renderMeta();renderSchedule();renderLeaderboard();goToStep(3);writeAutosave();
+    if(nextRound) requestAnimationFrame(()=>showScheduleRound(nextRound));
   }
   function teamScreen(){
     TeamUI.setup(state,document.getElementById('teamSetup'),goToStep,()=>{

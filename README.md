@@ -2,7 +2,7 @@
   <img src="./icon.svg" alt="Padel Planner" width="88" />
 </p>
 
-<h1 align="center">🎾 Padel Planner 4.0</h1>
+<h1 align="center">🎾 Padel Planner 4.2</h1>
 
 <p align="center">
   <strong>Van spelerslijst naar speelindeling, zonder gedoe.</strong><br />
@@ -25,7 +25,7 @@
 | Speelvorm | Wat doet de app? |
 | :--- | :--- |
 | 🎾 **Toss** | Genereert een speelschema voor de hele groep. Geen uitslagen bijhouden nodig. |
-| 🤝 **Teamtoernooi** | Vaste partners, teamstand en optionele finales. |
+| 🤝 **Teamtoernooi** | Vaste partners met een vast schema of Team Mexicano. |
 | 🏆 **Americano / Toss met klassement** | Eén groep met een speelschema, scores en een klassement. |
 | 👑 **King of the Court (KOC)** | Kies **Startindeling** of **Rondeplanner** met uitslagen en doorschuiven per ronde. |
 
@@ -33,10 +33,10 @@ Bij **Toss** en **Americano** kies je één groep of **Niveaugroepen**. Met groe
 
 ### Teamtoernooi
 
-1. Plak twee even lange lijsten onder **Uit twee groepen**. Elk koppel krijgt één speler uit A en één uit B. Andere opties zijn willekeurige koppels, handmatig naast elkaar ingevoerde namen en laagste rating met hoogste rating.
-2. Tik twee namen om ze te wisselen. In de A/B-loting kan dat binnen dezelfde groep. Zet goede koppels vast met het slotje. **Opnieuw loten** mengt de vrije spelers willekeurig en houdt bij A/B de groepen intact.
-3. Controleer banen, start en einde. De planner stelt een volledige competitie voor of een korter schema zonder herhaalde tegenstanders. Bij **Geavanceerd** kies je onder andere de telling, baannummers, rondeklok en finales. Rondetijd omvat ook het wisselen.
-4. Per overwinning krijg je 3 punten, bij gelijkspel 1. Je kunt ook de eigen scores optellen. Bij ongelijke aantallen wedstrijden gebruikt de planner gemiddelden. Daarna tellen saldo, onderling resultaat bij twee gelijke teams en teamnummer.
+1. Kies **Uit twee groepen** of **Eén lijst** en voer de namen in. Kies **Loot de koppels** voor een loting of **Zelf indelen** om de teams te maken. Sleep een speler met het handvat op een partner of tik twee namen aan. Bij twee groepen krijgt elk team één speler uit A en één uit B. Met het kruisje kun je een team weer losmaken. **Op rating** combineert de laagste met de hoogste rating.
+2. Bij **Vaste koppels** kun je twee spelers of twee hele teams wisselen. Sleep of tik daarvoor op de namen of de teamnummers. Bij een A/B-indeling wissel je spelers binnen dezelfde groep. Zet goede koppels vast met het slotje. **Opnieuw loten** mengt de vrije spelers en houdt bij A/B de groepen intact.
+3. Kies **Vast schema** voor een volledige of verkorte competitie zonder herhalingen. Bij **Team Mexicano** worden de tegenstanders in ronde 1 geloot. Vul de scores in en kies **Ronde 2 indelen** bij de teamstand. De hoogst geklasseerde beschikbare teams spelen tegen elkaar, daarna de volgende twee, enzovoort. Herhalingen zijn mogelijk. Bij ruimtegebrek gaan de teams met de minste wedstrijden en daarna de langste wachttijd voor. Een correctie verandert de stand en laat ingedeelde rondes intact. Standaard speel je rondes van 20 minuten inclusief wisselen en tel je de eigen punten bij elkaar op. Onder **Extra instellingen** pas je onder andere de telling, rondeduur, het aantal rondes en de finales aan.
+4. In het vaste schema krijg je standaard per overwinning 3 punten, bij gelijkspel 1. Je kunt ook de eigen scores optellen. Bij ongelijke aantallen wedstrijden gebruikt de planner gemiddelden. Daarna tellen saldo, onderling resultaat bij twee gelijke teams en teamnummer.
 5. Na de voorrondes kun je de finale of alle plaatsingswedstrijden genereren. De geplaatste teams staan dan vast. Bij een oneven aantal teams speelt het laatste team geen finale. Finales vereisen een winnaar. De cijfers in de stand blijven die uit de voorrondes.
 6. Een invaller neemt de plek en teamstand over vanaf een gekozen ronde. Eerdere partijen houden hun eigen namen. Bij begeleide KOC kun je een invaller voor de volgende ronde kiezen.
 

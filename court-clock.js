@@ -250,7 +250,8 @@ window.CourtClock=(()=>{
       display?.close();lastFrame=null;previous=null;keepAwake(false);return;
     }
     const tr=(nl,gb)=>en?gb:nl;
-    const {clock,round,interval,limit,target}=model;
+    const {clock,round,interval,target}=model;
+    const limit=model.displayLimit ?? model.limit;
     const remaining=PadelRounds.remainingMillis(clock,now());
     const sec=Math.ceil(remaining/1000);
     const running=clock.deadline!==null && remaining>0,expired=clock.started && !remaining;
