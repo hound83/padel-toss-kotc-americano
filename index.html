@@ -8537,8 +8537,8 @@
       const team = state.team;
       if (!team) return;
       if (team.mexicano) line(editText(
-        'Je houdt dezelfde partner. De eerste ronde wordt geloot. Daarna spelen de hoogst geklasseerde beschikbare teams tegen elkaar, gevolgd door de volgende twee. Je kunt elkaar opnieuw treffen. Teams met minder wedstrijden krijgen voorrang. Bij ongelijke aantallen wedstrijden telt het gemiddelde.',
-        'Keep your partner. Round one is random. After that, the top two available teams play, then the next two, including possible rematches. Teams with fewer matches get priority. Unequal match counts use averages.'), 'Team Mexicano');
+        'Je houdt dezelfde partner. De eerste ronde wordt geloot. Daarna spelen de hoogst geklasseerde beschikbare teams tegen elkaar, gevolgd door de volgende twee. Je kunt elkaar opnieuw treffen. De loting van ronde 1 bepaalt de rustvolgorde. De stand bepaalt alleen de tegenstanders. Bij ongelijke aantallen wedstrijden telt het gemiddelde.',
+        'Keep your partner. Round one is random. After that, the top two available teams play, then the next two, including possible rematches. The opening draw sets the rest rotation. Standings only determine opponents. Unequal match counts use averages.'), 'Team Mexicano');
       else line(t(key));
       line(team.scoring === 'total' ? editText('De eigen scores tellen op voor de teamstand.', 'Your scores add up for the team standings.') :
         editText('Winst levert 3 punten op, gelijkspel 1 en verlies 0.', 'A win earns 3 points, a draw 1 and a loss 0.'));
